@@ -13,6 +13,7 @@
    상품 추가: PAGES에 '상품번호': 'pages/파일이름.html' 한 줄 → main 병합 → 1분 안에 반영.
    되돌리기: 그 줄을 지우고 main 병합 → 1분 안에 그 상품은 원래 아임웹 화면.
    미리보기: 상품 주소 끝에 &bd_page=파일이름 (목록과 상관없이 그 파일을 넣어 본다).
+             미리보기 주소(&bd_page=, &bd_buy=1)는 GitHub raw에서 먼저 받아 병합 후 5분 안에 보인다.
    점검: 로더 자리(#bydose-pages)의 data-bd-page / data-bd-ready / data-bd-error 속성.
    ============================================================ */
 (function () {
@@ -30,6 +31,12 @@
   var params = new URLSearchParams(location.search);
   var idx = params.get('idx') || '';
   var preview = (params.get('bd_page') || '').replace(/[^a-z0-9-]/gi, '');
+  /* 미리보기 주소(&bd_page= 또는 &bd_buy=1)는 GitHub에서 먼저 받는다. jsDelivr는 캐시 비우기가 자주 막혀서(하루 몇 번 이상 → 수십 분)
+     방금 병합한 내용이 미리보기에 늦게 뜬다. GitHub raw는 5분 안에 새 내용. 일반 손님은 그대로 jsDelivr 먼저. */
+  if (preview || params.get('bd_buy') === '1') {
+    var raw = 'https://raw.githubusercontent.com/geeseungkyu86/bydose_web/main/imweb/product-pages/';
+    sources = [raw].concat(sources.filter(function (u) { return u.indexOf('raw.githubusercontent.com') < 0; }));
+  }
   var file = preview ? 'pages/' + preview + '.html' : PAGES[idx];
   if (!file) return;
   root.setAttribute('data-bd-page', file);
