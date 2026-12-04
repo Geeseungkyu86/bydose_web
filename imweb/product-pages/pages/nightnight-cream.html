@@ -602,7 +602,7 @@
       </div>
       <div class="nnd-acc">
         <button type="button" class="nnd-acc__btn" aria-expanded="false"><span>배송 안내</span><span class="nnd-acc__icon" aria-hidden="true">+</span></button>
-        <div class="nnd-acc__panel" hidden><dl class="nnd-kv"><dt>배송지역</dt><dd>전국 가능 (군부대 일부 지역은 제외)</dd><dt>배송기간</dt><dd>입금 확인 후 2~4일 가량 소요되며, 지역별 택배업체 사정에 따라 약간의 차이가 있을 수 있습니다.</dd><dt>배송비</dt><dd>기본 3,000원 · 도서산간 별도<br>37,100원 이상 구매 시 무료배송</dd></dl></div>
+        <div class="nnd-acc__panel" hidden><dl class="nnd-kv"><dt>배송지역</dt><dd>전국 가능 (군부대 일부 지역은 제외)</dd><dt>배송기간</dt><dd>입금 확인 후 2~4일 가량 소요되며, 지역별 택배업체 사정에 따라 약간의 차이가 있을 수 있습니다.</dd><dt>배송비</dt><dd>기본 3,000원 · 도서산간 별도<br>2개부터 무료배송 (단품은 3,000원)</dd></dl></div>
       </div>
       <div class="nnd-acc">
         <button type="button" class="nnd-acc__btn" aria-expanded="false"><span>교환·반품 안내</span><span class="nnd-acc__icon" aria-hidden="true">+</span></button>
@@ -929,7 +929,12 @@
     ".bd-ask summary::after{content:\"+\";flex:none;font-weight:300;font-size:18px;line-height:1;color:var(--ink2)}",
     ".bd-ask details[open] summary::after{content:\"−\"}",
     ".bd-ask .bd-a{margin:0;padding:0 32px 20px 0;font-size:14px;line-height:1.8;font-weight:300;color:var(--ink2)}",
-    ".bd-ask .bd-a cite{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--ink3)}"
+    ".bd-ask .bd-a cite{display:block;margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.4);font-style:normal;font-size:13px;line-height:1.7;color:var(--ink2)}",
+    /* 흰 배경 섹션(.bd-ask-white): 상자는 흰 바탕 위라 페이지 배경색으로 */
+    ".bd-ask.bd-ask-white{background:#fff;border-radius:12px;padding:28px 24px 8px}",
+    ".bd-ask.bd-ask-white details:last-of-type{border-bottom:0}",
+    ".bd-ask.bd-ask-white .bd-a cite{background:#F3F3E9}",
+    "@media (max-width:767px){.bd-ask.bd-ask-white{padding:24px 20px 4px}}"
   ].join('\n');
   var reviewCss = [
     "/* 포토 구매평(아임웹 .iewb-744, PC·모바일): 상세 본문 후기 카드(.nnd-review)처럼 흰 카드, 모서리 12px */",
@@ -1010,7 +1015,7 @@
     ['배송과 교환·반품은요?', '2개부터 무료배송이고, 단품은 배송비 3,000원이에요. 결제 확인 후 2~4일 안에 받아 보실 수 있어요. 단순 변심 교환·반품은 받은 날부터 7일 안에 가능해요(왕복 배송비는 고객 부담).', '']
   ];
   var ask = document.createElement('div');
-  ask.className = 'bd-ask';
+  ask.className = 'bd-ask bd-ask-white';
   ask.innerHTML = '<p class="bd-ask-title">사기 전에 묻는 질문</p>' + ASK.map(function (q, i) {
     return '<details' + (i === 0 ? ' open' : '') + '><summary>' + q[0] + '</summary><p class="bd-a">' + q[1] + (q[2] ? '<cite>' + q[2] + '</cite>' : '') + '</p></details>';
   }).join('');
