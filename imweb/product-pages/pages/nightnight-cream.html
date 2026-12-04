@@ -867,7 +867,10 @@
     /* 맨 위: 아임웹 상품명·별점·가격·공유(header, 모바일 공유 줄 .categorize-mobile.buy_btns), 요약 설명, 구매·배송 줄 → 아래 .bd-top이 대신한다 */
     '#prod_goods_form.bd-buy-on > header,#prod_goods_form.bd-buy-on > .goods_summary,#prod_goods_form.bd-buy-on > .item_detail,#prod_goods_form.bd-buy-on > .categorize-mobile.buy_btns{display:none!important}',
     '.bd-top + .bd-buy,.bd-top ~ .bd-buy{margin-top:40px}',
-    '.bd-top{--ink:#2A2A29;--ink2:#55554F;--line:rgba(42,42,41,.16);font-family:"IBM Plex Sans KR",-apple-system,sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}',
+    '.bd-top{--ink:#2A2A29;--ink2:#55554F;--line:rgba(42,42,41,.16);font-family:"42dot Sans","Asta Sans",-apple-system,sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}',
+    /* 글꼴: 한글·글자는 42dot Sans(구글 폰트 새 이름 Asta Sans, 페이지가 이미 받음), 숫자는 시스템 글꼴(대표 결정 2026-12-04).
+       사이트 공통 CSS가 body·p·span을 42dot Sans !important로 묶어서 숫자 규칙에도 !important */
+    '.bd-top .bd-n,.bd-buy .bd-n{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,"Segoe UI",sans-serif!important}',
     '.bd-top .bd-kicker{margin:0;font-size:13px;font-weight:500;line-height:1.4}',
     '.bd-top h2.bd-title{margin:10px 0 0;padding:0;font-size:30px;font-weight:300;letter-spacing:-.01em;line-height:1.25;color:var(--ink)}',
     '.bd-top .bd-lede{margin:16px 0 0;font-size:16px;line-height:1.75;font-weight:300;color:var(--ink2)}',
@@ -880,7 +883,7 @@
     '.bd-top dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}',
     '.bd-top dt{font-weight:500;margin:0}',
     '.bd-top dd{font-weight:300;color:var(--ink2);margin:0}',
-    '.bd-buy{--ink:#2A2A29;--ink3:#8A8A84;--line:rgba(42,42,41,.16);--terra:#A04C39;margin:28px 0 32px;font-family:"IBM Plex Sans KR",-apple-system,sans-serif;color:var(--ink);word-break:keep-all}',
+    '.bd-buy{--ink:#2A2A29;--ink3:#8A8A84;--line:rgba(42,42,41,.16);--terra:#A04C39;margin:28px 0 32px;font-family:"42dot Sans","Asta Sans",-apple-system,sans-serif;color:var(--ink);word-break:keep-all}',
     '.bd-buy .bd-label{font-size:13px;font-weight:500;margin:0 0 12px}',
     '.bd-buy .bd-opt{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:start;padding:16px 18px 14px 14px;margin-top:8px;border:1px solid var(--line);cursor:pointer;background:transparent;transition:background .25s,border-color .25s,opacity .25s;opacity:.72}',
     '.bd-buy .bd-opt.on{background:#FBFAF4;border-color:var(--ink);opacity:1}',
@@ -889,13 +892,13 @@
     '.bd-buy .bd-pic img{height:64px;width:auto;max-width:none;display:block}',
     '.bd-buy .bd-pic img+img{margin-left:-4px;height:56px}',
     '.bd-buy .bd-name{font-size:15px;font-weight:400;line-height:1.3}',
-    '.bd-buy .bd-name span{display:block;margin-top:5px;font-size:12px;font-weight:300;color:var(--ink3)}',
+    '.bd-buy .bd-name > span:not(.bd-n){display:block;margin-top:5px;font-size:12px;font-weight:300;color:var(--ink3)}',
     '.bd-buy .bd-name em{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--terra)}',
     '.bd-buy .bd-name em:before{content:"+ "}',
     '.bd-buy .bd-price{font-size:15px;text-align:right;white-space:nowrap;padding-top:2px}',
     '.bd-buy .bd-price s{display:block;margin-top:5px;font-size:12px;font-weight:300;color:var(--ink3)}',
     '.bd-buy .bd-btns{display:grid;grid-template-columns:1fr 112px;gap:8px;margin-top:20px}',
-    '.bd-buy .bd-btns button{height:56px;border-radius:0;font:400 15px "IBM Plex Sans KR",-apple-system,sans-serif;cursor:pointer}',
+    '.bd-buy .bd-btns button{height:56px;border-radius:0;font:400 15px "42dot Sans","Asta Sans",-apple-system,sans-serif;cursor:pointer}',
     '.bd-buy .bd-go{background:var(--ink);color:#F3F3E9;border:0;display:flex;justify-content:center;align-items:center;gap:12px}',
     '.bd-buy .bd-go i{font-style:normal;opacity:.5}',
     '.bd-buy .bd-cart{background:transparent;color:var(--ink);border:1px solid var(--ink)}',
@@ -919,7 +922,22 @@
   var box = document.createElement('div');
   box.className = 'bd-buy';
   box.setAttribute('role', 'radiogroup');
+  /* 숫자(쉼표·점 포함)만 <span class="bd-n">으로 감싼다 */
+  function nums(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), list = [], n;
+    while ((n = w.nextNode())) if (/\d/.test(n.nodeValue) && !(n.parentNode.classList && n.parentNode.classList.contains('bd-n'))) list.push(n);
+    list.forEach(function (t) {
+      var f = document.createDocumentFragment();
+      t.nodeValue.split(/(\d[\d,.]*)/).forEach(function (part, i) {
+        if (!part) return;
+        if (i % 2) { var sp = document.createElement('span'); sp.className = 'bd-n'; sp.textContent = part; f.appendChild(sp); }
+        else f.appendChild(document.createTextNode(part));
+      });
+      t.parentNode.replaceChild(f, t);
+    });
+  }
   box.innerHTML = html;
+  nums(box);
   anchor.parentNode.insertBefore(box, anchor);
 
   /* 맨 위 (시안 cream-buy.html): 종류 · 이름 · 한 줄 소개 · 별점 · 정보 줄.
@@ -947,6 +965,7 @@
       '<u>구매평 ' + cnt + '건</u></a>' : '') +
     '<dl>' + ROWS.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
   form.insertBefore(top, form.firstChild);
+  nums(top);
   var rate = top.querySelector('.bd-rate');
   if (rate) {
     var goReviews = function () {
@@ -983,6 +1002,7 @@
       Array.prototype.forEach.call(opts, function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
       el.classList.add('on'); el.setAttribute('aria-checked', 'true');
       sum.textContent = el.getAttribute('data-price');
+      nums(sum);
       setQty(+el.getAttribute('data-qty'));
     }
     el.addEventListener('click', pick);
