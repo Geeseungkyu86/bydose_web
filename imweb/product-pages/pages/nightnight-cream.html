@@ -917,7 +917,47 @@
     '<p class="bd-fine">2개부터 무료배송 · 1:1 상담</p>';
 
   var style = document.createElement('style');
-  style.textContent = css;
+  /* 포토 구매평 모양 (2026-12-04): 아임웹이 그리는 부품에 모양만 덮는다. 숨기는 것 없음. 카드는 상세 후기(.nnd-review)처럼 흰 바탕·모서리 12px */
+  var reviewCss = [
+    "/* 포토 구매평(아임웹 .iewb-744, PC·모바일): 상세 본문 후기 카드(.nnd-review)처럼 흰 카드, 모서리 12px */",
+    ".iewb-744 > div{border:0!important;padding:0!important;background:transparent!important}",
+    ".iewb-744 > div > div:first-child{align-items:center!important;margin:0 0 16px!important;padding:0!important}",
+    ".iewb-744 > div > div:first-child > div:first-child{font-size:15px!important;font-weight:500!important;color:#2A2A29!important;line-height:1.4!important}",
+    ".iewb-744 > div > div:first-child > div:last-child{display:flex!important;align-items:center!important;gap:14px!important}",
+    ".iewb-744 > div > div:first-child > div:last-child > a{font-size:13px!important;color:rgba(42,42,41,.7)!important;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important}",
+    ".iewb-744 > div > div:first-child > div:last-child > div{display:flex!important;gap:6px!important;border:0!important}",
+    ".iewb-744 > div > div:first-child > div:last-child > div > a{width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(42,42,41,.16)!important;border-radius:50%!important;background:transparent!important;margin:0!important;transition:border-color .2s,background .2s}",
+    ".iewb-744 > div > div:first-child > div:last-child > div > a:hover{border-color:#2A2A29!important;background:#fff!important}",
+    ".iewb-744 > div > div:first-child > div:last-child > div > a i{color:#2A2A29!important;font-size:12px!important}",
+    ".iewb-744 .swiper-slide div{border:0!important;background:transparent!important}",
+    ".iewb-744 .swiper,.iewb-744 .swiper-wrapper,.iewb-744 .swiper-slide{height:auto!important}",
+    ".iewb-744 .swiper-slide > div{padding:0!important;height:auto!important;gap:12px 16px!important}",
+    ".iewb-744 .swiper-slide > div[style*=grid],.iewb-744.pc_layout .swiper-slide > div{grid-template-columns:1fr 1fr!important}",
+    ".iewb-744 .swiper-slide > div > div{padding:0!important;margin:0!important;height:auto!important;width:auto!important}",
+    ".iewb-744 .swiper-slide a{height:auto!important;display:flex!important;gap:16px!important;align-items:flex-start!important;width:100%!important;box-sizing:border-box!important;background:#fff!important;border-radius:12px!important;padding:20px 24px!important;text-decoration:none!important}",
+    ".iewb-744 .swiper-slide a img{width:96px!important;height:96px!important;border-radius:8px!important;object-fit:cover!important;flex:none!important}",
+    ".iewb-744 .swiper-slide a > div{flex:1 1 auto!important;min-width:0!important;height:auto!important}",
+    ".iewb-744 .swiper-slide a span{color:#2A2A29!important;font-size:15px!important;line-height:24px!important;font-weight:400!important}",
+    ".iewb-744 .interlock_star_point{margin-bottom:6px!important}",
+    ".iewb-744 .interlock_star_point .bt-star,.iewb-744 .interlock_star_point .bt-star:before{color:#D35B40!important}",
+    ".iewb-744 .interlock_star_point .bt-star{font-size:14px!important;width:16px!important;height:16px!important}",
+    "@media (max-width:991px){",
+    "  .iewb-744 .swiper-slide a{padding:16px 18px!important}",
+    "  .iewb-744 .swiper-slide a img{width:80px!important;height:80px!important}",
+    "  .iewb-744 .swiper-slide a > div{flex:1 1 auto!important;min-width:0!important;height:auto!important}",
+    ".iewb-744 .swiper-slide a span{font-size:14px!important;line-height:22px!important}",
+    "}",
+    "/* 구매평 탭 안 포토 구매평 줄(.review_image_list): 화살표·더보기 같은 모양, 사진 모서리 12px */",
+    ".review_image_list .review_label{display:flex!important;align-items:center!important;justify-content:space-between!important}",
+    ".review_image_list .review_label > span{font-size:15px!important;font-weight:500!important;color:#2A2A29!important}",
+    ".review_image_list .review_btn_wrap{display:flex!important;align-items:center!important;gap:14px!important}",
+    ".review_image_list .review_btn_wrap > a{font-size:13px!important;color:rgba(42,42,41,.7)!important;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important}",
+    ".review_image_list .nav_wrap{display:flex!important;gap:6px!important;border:0!important;height:auto!important;width:auto!important}",
+    ".review_image_list .nav_wrap .nav_btn{width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(42,42,41,.16)!important;border-radius:50%!important;background:transparent!important;margin:0!important;float:none!important}",
+    ".review_image_list .nav_wrap .nav_btn i{color:#2A2A29!important;font-size:12px!important}",
+    ".review_image_list .owl-item a.item,.review_image_list .owl-item a.item > div{border-radius:12px!important;overflow:hidden!important}"
+  ].join('\n');
+  style.textContent = css + '\n' + reviewCss;
   document.head.appendChild(style);
   var box = document.createElement('div');
   box.className = 'bd-buy';
