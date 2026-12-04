@@ -911,6 +911,22 @@
 
   var css = [
     '#prod_goods_form.bd-buy-on .opt-group,#prod_goods_form.bd-buy-on .opt-group-bg,#prod_goods_form.bd-buy-on .order_quantity_area,#prod_goods_form.bd-buy-on .opt_block.total,#prod_goods_form.bd-buy-on .buy_btns.holder.pc{display:none!important}',
+    /* 맨 위: 아임웹 상품명·별점·가격·공유(header, 모바일 공유 줄 .categorize-mobile.buy_btns), 요약 설명, 구매·배송 줄 → 아래 .bd-top이 대신한다 */
+    '#prod_goods_form.bd-buy-on > header,#prod_goods_form.bd-buy-on > .goods_summary,#prod_goods_form.bd-buy-on > .item_detail,#prod_goods_form.bd-buy-on > .categorize-mobile.buy_btns{display:none!important}',
+    '.bd-top + .bd-buy,.bd-top ~ .bd-buy{margin-top:40px}',
+    '.bd-top{--ink:#2A2A29;--ink2:#55554F;--line:rgba(42,42,41,.16);font-family:"IBM Plex Sans KR",-apple-system,sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}',
+    '.bd-top .bd-kicker{margin:0;font-size:13px;font-weight:500;line-height:1.4}',
+    '.bd-top h2.bd-title{margin:10px 0 0;padding:0;font-size:30px;font-weight:300;letter-spacing:-.01em;line-height:1.25;color:var(--ink)}',
+    '.bd-top .bd-lede{margin:16px 0 0;font-size:16px;line-height:1.75;font-weight:300;color:var(--ink2)}',
+    '.bd-top .bd-rate{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--ink);text-decoration:none;font-size:13px;cursor:pointer}',
+    '.bd-top .bd-rate b{font-weight:500}',
+    '.bd-top .bd-rate u{font-weight:300;text-underline-offset:4px;text-decoration-thickness:1px}',
+    '.bd-top .bd-stars{display:inline-flex;gap:2px}',
+    '.bd-top .bd-stars svg{width:13px;height:13px;fill:var(--ink)}',
+    '.bd-top dl{margin:32px 0 0;border-top:1px solid var(--line)}',
+    '.bd-top dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}',
+    '.bd-top dt{font-weight:500;margin:0}',
+    '.bd-top dd{font-weight:300;color:var(--ink2);margin:0}',
     '.bd-buy{--ink:#2A2A29;--ink3:#8A8A84;--line:rgba(42,42,41,.16);--terra:#A04C39;margin:28px 0 32px;font-family:"IBM Plex Sans KR",-apple-system,sans-serif;color:var(--ink);word-break:keep-all}',
     '.bd-buy .bd-label{font-size:13px;font-weight:500;margin:0 0 12px}',
     '.bd-buy .bd-opt{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:start;padding:16px 18px 14px 14px;margin-top:8px;border:1px solid var(--line);cursor:pointer;background:transparent;transition:background .25s,border-color .25s,opacity .25s;opacity:.72}',
@@ -952,6 +968,43 @@
   box.setAttribute('role', 'radiogroup');
   box.innerHTML = html;
   anchor.parentNode.insertBefore(box, anchor);
+
+  /* 맨 위 (시안 cream-buy.html): 종류 · 이름 · 한 줄 소개 · 별점 · 정보 줄.
+     별점과 구매평 수는 아임웹 화면에서 읽는다(못 읽으면 그 줄만 뺀다). 가격은 아래 카드가 보여 준다. */
+  var head = form.querySelector(':scope > header');
+  var cntEl = head && head.querySelector('.review_count_summary a');
+  var cnt = cntEl ? (cntEl.textContent.match(/\d[\d,]*/) || [''])[0] : '';
+  var avgEl = document.querySelector('._categorize_mobile, #prod_detail_review');
+  var avg = avgEl ? ((avgEl.textContent.match(/\b([1-5]\.\d)\b/) || [])[1] || '') : '';
+  var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg>';
+  var ROWS = [
+    ['제형', '부드러운 젤-크림'],
+    ['향', '비 갠 숲 (허브 · 흙 · 나무)'],
+    ['주요 성분', '히알루론산 5종, 엑토인, 세라마이드 5종'],
+    ['용량', '50 mL'],
+    ['배송', '2개부터 무료배송 · 단품은 3,000원']
+  ];
+  var top = document.createElement('div');
+  top.className = 'bd-top';
+  top.innerHTML = '<p class="bd-kicker">나이트 크림</p>' +
+    '<h2 class="bd-title">나잇나잇 크림</h2>' +
+    '<p class="bd-lede">밤에 일하는 피부를 위한 바를거리.<br>가볍게 바르고, 아침까지 촉촉하게.</p>' +
+    (cnt ? '<a class="bd-rate" role="button" tabindex="0">' +
+      (avg ? '<span class="bd-stars" aria-label="별점 5점 만점에 ' + avg + '">' + star + star + star + star + star + '</span><b>' + avg + '</b>' : '') +
+      '<u>구매평 ' + cnt + '건</u></a>' : '') +
+    '<dl>' + ROWS.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+  form.insertBefore(top, form.firstChild);
+  var rate = top.querySelector('.bd-rate');
+  if (rate) {
+    var goReviews = function () {
+      if (cntEl && window.innerWidth > 991) { cntEl.click(); return; }
+      var t = document.querySelector('._categorize_mobile') || document.getElementById('prod_detail_review');
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    rate.addEventListener('click', goReviews);
+    rate.addEventListener('keydown', function (e) { if (e.key === 'Enter') goReviews(); });
+  }
+
   form.classList.add('bd-buy-on');
 
   /* 정기구독이 다시 켜져 결제구분이 생기면 단품 구매(아임웹 표기 '1회 구매')로 둔다. 정기배송은 다른 상품(67·68)으로 판다 */
