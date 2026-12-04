@@ -918,6 +918,19 @@
 
   var style = document.createElement('style');
   /* 포토 구매평 모양 (2026-12-04): 아임웹이 그리는 부품에 모양만 덮는다. 숨기는 것 없음. 카드는 상세 후기(.nnd-review)처럼 흰 바탕·모서리 12px */
+  var askCss = [
+    "/* 사기 전에 묻는 질문 (시안 cream-buy.html .ask) */",
+    ".bd-ask{--ink:#2A2A29;--ink2:#55554F;--ink3:#8A8A84;--line:rgba(42,42,41,.16);margin:40px 0 48px;font-family:\"42dot Sans\",\"Asta Sans\",-apple-system,sans-serif;color:var(--ink);word-break:keep-all}",
+    ".bd-ask .bd-ask-title{margin:0 0 16px;font-size:21px;font-weight:300;line-height:1.4;color:var(--ink)}",
+    ".bd-ask details{border-top:1px solid var(--line)}",
+    ".bd-ask details:last-of-type{border-bottom:1px solid var(--line)}",
+    ".bd-ask summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-size:15px;font-weight:400;line-height:1.5;cursor:pointer;color:var(--ink)}",
+    ".bd-ask summary::-webkit-details-marker{display:none}",
+    ".bd-ask summary::after{content:\"+\";flex:none;font-weight:300;font-size:18px;line-height:1;color:var(--ink2)}",
+    ".bd-ask details[open] summary::after{content:\"−\"}",
+    ".bd-ask .bd-a{margin:0;padding:0 32px 20px 0;font-size:14px;line-height:1.8;font-weight:300;color:var(--ink2)}",
+    ".bd-ask .bd-a cite{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--ink3)}"
+  ].join('\n');
   var reviewCss = [
     "/* 포토 구매평(아임웹 .iewb-744, PC·모바일): 상세 본문 후기 카드(.nnd-review)처럼 흰 카드, 모서리 12px */",
     ".iewb-744 > div{border:0!important;padding:0!important;background:transparent!important}",
@@ -965,7 +978,7 @@
     ".review_image_list .nav_wrap .nav_btn i{color:#2A2A29!important;font-size:14px!important}",
     ".review_image_list .owl-item a.item,.review_image_list .owl-item a.item > div{border-radius:12px!important;overflow:hidden!important}"
   ].join('\n');
-  style.textContent = css + '\n' + reviewCss;
+  style.textContent = css + '\n' + reviewCss + '\n' + askCss;
   document.head.appendChild(style);
   var box = document.createElement('div');
   box.className = 'bd-buy';
@@ -987,6 +1000,22 @@
   box.innerHTML = html;
   nums(box);
   anchor.parentNode.insertBefore(box, anchor);
+
+  /* 사기 전에 묻는 질문: 구성 카드 바로 아래. 답은 상세 본문(사용법·배송·교환 안내)과 구매평에 있는 내용만 쓴다.
+     정기배송 질문은 1월 정기배송을 열 때 넣는다. */
+  var ASK = [
+    ['어떤 제형인가요?', '부드러운 젤-크림이에요. 가볍게 펴지고 끈적임 없이 스며들어서, 바르고 바로 누워도 답답하지 않아요.', '“나이트 크림이라고 믿을 수 없을 정도로 가볍고 산뜻합니다.” — 구매평'],
+    ['향은 얼마나 센가요?', 'CPL Aromas의 아로마웰니스 라인으로 조향한 향이에요. 비 갠 숲을 닮은 허브·흙·나무 향이 바를 때 은은하게 올라와요.', '“인위적이거나 강하지 않고 은은하게 기분 좋은 향이라 부담 없이 바르기 좋습니다.” — 구매평'],
+    ['언제, 얼마나 바르나요?', '밤에 세안하고 기초 마지막 단계에서 1~2번 펌프(0.2~0.4mL)를 얼굴에 부드럽게 펴 발라 주세요.', ''],
+    ['배송과 교환·반품은요?', '2개부터 무료배송이고, 단품은 배송비 3,000원이에요. 결제 확인 후 2~4일 안에 받아 보실 수 있어요. 단순 변심 교환·반품은 받은 날부터 7일 안에 가능해요(왕복 배송비는 고객 부담).', '']
+  ];
+  var ask = document.createElement('div');
+  ask.className = 'bd-ask';
+  ask.innerHTML = '<p class="bd-ask-title">사기 전에 묻는 질문</p>' + ASK.map(function (q, i) {
+    return '<details' + (i === 0 ? ' open' : '') + '><summary>' + q[0] + '</summary><p class="bd-a">' + q[1] + (q[2] ? '<cite>' + q[2] + '</cite>' : '') + '</p></details>';
+  }).join('');
+  nums(ask);
+  box.parentNode.insertBefore(ask, box.nextSibling);
 
   /* 맨 위 (시안 cream-buy.html): 종류 · 이름 · 한 줄 소개 · 별점 · 정보 줄.
      별점과 구매평 수는 아임웹 화면에서 읽는다(못 읽으면 그 줄만 뺀다). 가격은 아래 카드가 보여 준다. */
