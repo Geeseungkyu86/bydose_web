@@ -1336,10 +1336,11 @@
   }
   if (!syncPrice()) { window.addEventListener('load', syncPrice); setTimeout(syncPrice, 1500); }
 
-  /* ---------- 7-1. 수량별 할인 배너 다시 그리기 (미리보기 &bd_buy=1 · &bd_story=1 에서만) ----------
+  /* ---------- 7-1. 수량별 할인 배너 다시 그리기 (QD_ON, 미리보기 &bd_buy=1 · &bd_story=1) ----------
      아임웹 배너는 글자색이 인라인 !important라 CSS로 못 바꾼다. 배너는 숨기고(읽기용으로 남김) 같은 자리에
      '2개 -11,800원 · 3개 -23,700원 · 4개 -31,600원' 줄을 새로 그린다. 관리자에서 할인을 바꾸면 따라 바뀐다. */
-  var QD_PREVIEW = /[?&]bd_(buy|story)=1\b/.test(location.search);
+  var QD_ON = true;   /* 구매 모듈(BUY_ON)과 같이 켠다 (2026-12-08). 구매 모듈이 아임웹 배너 자리를 숨기므로 따로 끄면 할인 줄이 사라진다 */
+  var QD_PREVIEW = QD_ON || /[?&]bd_(buy|story)=1\b/.test(location.search);
   function qdTiers(banner) {
     var qty = [], amt = [];
     banner.querySelectorAll('span').forEach(function (sp) {

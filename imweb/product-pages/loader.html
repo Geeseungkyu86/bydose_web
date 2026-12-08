@@ -3,7 +3,9 @@
      아임웹 '상품 상세 페이지'(공용 틀)의 코드 위젯에 이것만 붙인다. 지금의 크림 전체 코드를 대신한다.
 
      - router.js를 받아 실행한다. 어떤 상품에 어떤 상세를 보일지는 router.js의 PAGES 목록이 정한다.
-     - 받는 곳 두 군데: jsDelivr(CDN) → 안 되면 GitHub에서 직접. 둘 다 이 저장소 main.
+     - 받는 곳 두 군데: GitHub 원본 → 안 되면 jsDelivr(CDN). 둘 다 이 저장소 main.
+       (2026-12-08 순서 바꿈: jsDelivr가 캐시 비우기 제한으로 30분 넘게 옛 파일을 줘서. 지금 아임웹 위젯은 옛 순서 그대로고,
+        아임웹 Header Code 상단의 코드가 data-sources 속성으로 이 순서를 대신 넣어 준다 → head-snippet.html)
      - 1분마다 새로 받는다(고친 내용이 1분 안에 반영).
      - 숨기거나 접는 동작은 없다. 목록에 없는 상품에서는 아무것도 하지 않는다.
      ============================================================ -->
@@ -14,8 +16,8 @@
   if (!r || r.getAttribute('data-bd-loader')) return;
   r.setAttribute('data-bd-loader', '1');
   var SOURCES = (r.getAttribute('data-sources') || [
-    'https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/',
-    'https://raw.githubusercontent.com/geeseungkyu86/bydose_web/main/imweb/product-pages/'
+    'https://raw.githubusercontent.com/geeseungkyu86/bydose_web/main/imweb/product-pages/',
+    'https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'
   ].join(',')).split(',');
   var v = Math.floor(Date.now() / 60000);
   window.BYDOSE_PAGES = { sources: SOURCES, v: v };
