@@ -45,7 +45,7 @@
      페이지 파일을 받는 동안 구매 영역만 투명하게 가려 두고, 구매 모듈이 카드를 넣으면 보인다.
      안전장치: 4초 안에 구매 모듈이 준비를 못 하거나 페이지를 못 받으면 원래 아임웹 화면을 그대로 보인다.
      BUY_IDX는 페이지 파일의 BUY_ON과 같이 켠다. 미리보기(&bd_buy=1, &bd_story=1)는 늘 가린다. */
-  var BUY_IDX = {};   /* 켤 때: { '63': 1 } */
+  var BUY_IDX = { '63': 1 };   /* 크림 구매 모듈 켬 (2026-12-08). 끌 때 {} */
   if (BUY_IDX[idx] || (idx === '63' && (params.get('bd_buy') === '1' || params.get('bd_story') === '1'))) {
     var de = document.documentElement, st = document.createElement('style');
     st.textContent = 'html.bd-buy-wait #prod_goods_form{opacity:0!important}' +
