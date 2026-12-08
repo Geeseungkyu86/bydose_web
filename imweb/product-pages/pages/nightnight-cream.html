@@ -1618,6 +1618,9 @@
 
   var BASE = ((window.BYDOSE_PAGES || {}).sources || ['https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'])[0];
   var IMG = BASE + 'assets/cream/bottle-cut.webp';
+  /* 수량 줄 (2026-12-09): 카드(1개·2개) 아래 '수량 − 2 +'. 3개 이상도 고를 수 있게. 금액은 아임웹이 계산한 총 상품금액을 읽는다.
+     지금은 미리보기만: 상품 주소 끝에 &bd_qty=1. 켜기: QTY_ON = true */
+  var QTY_ON = false, QTY = QTY_ON || /[?&]bd_qty=1\b/.test(location.search), QMAX = 10;
   var OPTIONS = [
     { qty: 2, name: '2개 세트', sub: '한 병에 23,000원', perk: '무료배송', price: '46,000원', was: '57,800원', pics: 2 },
     { qty: 1, name: '단품', sub: '1개 · 배송비 3,000원', perk: '', price: '28,900원', was: '', pics: 1 }
@@ -1663,7 +1666,14 @@
     '.bd-buy .bd-go{background:var(--ink);color:#F3F3E9;border:0;display:flex;justify-content:center;align-items:center;gap:12px}',
     '.bd-buy .bd-go i{font-style:normal;opacity:.5}',
     '.bd-buy .bd-cart{background:transparent;color:var(--ink);border:1px solid var(--ink)}',
-    '.bd-buy .bd-fine{margin-top:14px;font-size:12px;font-weight:300;color:var(--ink3);text-align:center}'
+    '.bd-buy .bd-fine{margin-top:14px;font-size:12px;font-weight:300;color:var(--ink3);text-align:center}',
+    '.bd-buy .bd-qty{display:flex;align-items:center;gap:12px;margin-top:16px}',
+    '.bd-buy .bd-qty-l{font-size:13px;font-weight:500}',
+    '.bd-buy .bd-qty-note{flex:1;font-size:12px;font-weight:300;color:var(--ink3)}',
+    '.bd-buy .bd-step{display:flex;align-items:center;height:40px;border:1px solid var(--line)}',
+    '.bd-buy .bd-step button{width:40px!important;height:38px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:300 18px/1 -apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--ink)!important;cursor:pointer}',
+    '.bd-buy .bd-step button:disabled{opacity:.3;cursor:default}',
+    '.bd-buy .bd-qn{min-width:28px;text-align:center;font-size:15px}'
   ].join('\n');
 
   function pic(n) { var s = ''; for (var i = 0; i < n; i++) s += '<img src="' + IMG + '" alt="" onerror="this.style.display=\'none\'">'; return s; }
@@ -1673,6 +1683,9 @@
       '<div class="bd-name">' + o.name + '<span>' + o.sub + '</span>' + (o.perk ? '<em>' + o.perk + '</em>' : '') + '</div>' +
       '<div class="bd-price">' + o.price + (o.was ? '<s>' + o.was + '</s>' : '') + '</div></div>';
   }).join('') +
+    (QTY ? '<div class="bd-qty"><span class="bd-qty-l">수량</span><span class="bd-qty-note"></span>' +
+      '<div class="bd-step"><button type="button" class="bd-minus" aria-label="수량 줄이기">−</button><span class="bd-qn bd-n" aria-live="polite">2</span>' +
+      '<button type="button" class="bd-plus" aria-label="수량 늘리기">+</button></div></div>' : '') +
     '<div class="bd-btns"><button type="button" class="bd-go"><span class="bd-sum">46,000원</span><i>—</i><span>구매하기</span></button>' +
     '<button type="button" class="bd-cart">장바구니</button></div>' +
     '<p class="bd-fine">2개부터 무료배송 · 1:1 상담</p>';
@@ -1842,6 +1855,7 @@
   var opts = box.querySelectorAll('.bd-opt'), sum = box.querySelector('.bd-sum');
   Array.prototype.forEach.call(opts, function (el) {
     function pick() {
+      if (QTY) { choose(+el.getAttribute('data-qty')); return; }
       Array.prototype.forEach.call(opts, function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
       el.classList.add('on'); el.setAttribute('aria-checked', 'true');
       sum.textContent = el.getAttribute('data-price');
@@ -1852,6 +1866,33 @@
     el.addEventListener('click', pick);
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
+
+  /* 수량 줄: 카드와 같이 움직인다. 1·2는 해당 카드가 켜지고, 3 이상은 두 카드 모두 꺼진다.
+     금액은 아임웹이 수량을 바꾼 뒤 그린 총 상품금액(숨겨 둔 .opt_block.total)을 읽는다. 5개 이상은 아임웹 설정대로 4개 할인이 그대로 붙는다 */
+  var qn = box.querySelector('.bd-qn'), qMinus = box.querySelector('.bd-minus'), qPlus = box.querySelector('.bd-plus'), qNote = box.querySelector('.bd-qty-note');
+  function showPrice(t) { sum.textContent = t; nums(sum); if (barPrice) barPrice.textContent = t; }
+  function choose(n) {
+    n = Math.max(1, Math.min(QMAX, n));
+    Array.prototype.forEach.call(opts, function (x) {
+      var on = +x.getAttribute('data-qty') === n;
+      x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (on) showPrice(x.getAttribute('data-price'));
+    });
+    qn.textContent = n; qMinus.disabled = n <= 1; qPlus.disabled = n >= QMAX;
+    setQty(n, function () {
+      if (current !== n) return;
+      var t = form.querySelector('.opt_block.total'), m = t && t.textContent.match(/([\d,]+)원\s*$/);
+      if (!m) return;
+      showPrice(m[1] + '원');
+      var per = Math.round(+m[1].replace(/,/g, '') / n / 10) * 10;
+      qNote.textContent = n >= 3 ? n + '개 · 한 병에 ' + per.toLocaleString('ko-KR') + '원' : '';
+      nums(qNote);
+    });
+  }
+  if (QTY) {
+    qMinus.addEventListener('click', function () { choose(current - 1); });
+    qPlus.addEventListener('click', function () { choose(current + 1); });
+  }
 
   /* 모바일 하단 고정 버튼: 원래는 옵션 창을 여는데, 그 창은 숨겼으니 카드에서 고른 구성으로 바로 진행 */
   var bar = document.querySelector('.cart_btn');
@@ -1896,7 +1937,7 @@
   box.querySelector('.bd-cart').addEventListener('click', function () { oneTime(); setQty(current, function () { btnCart.click(); }); });
 
   oneTime();
-  setQty(2);
+  if (QTY) choose(2); else setQty(2);
   }
 })();
 </script>
