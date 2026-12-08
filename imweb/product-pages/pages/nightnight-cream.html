@@ -1335,6 +1335,17 @@
   }
   function drawQd() {
     if (!QD_PREVIEW) return;
+    /* 새 구매 모듈(.bd-buy)이 켜져 있으면 아임웹 배너 자리가 통째로 숨겨지므로, 구성 카드 바로 아래에 한 줄을 둔다 */
+    var buy = document.querySelector('.bd-buy');
+    if (buy && !buy.getAttribute('data-nnd-qd2')) {
+      var src = document.querySelector('#prod_detail ._quantity_discount_banner') || document.querySelector('._quantity_discount_banner');
+      var bt = src ? qdTiers(src) : [];
+      if (bt.length) {
+        buy.setAttribute('data-nnd-qd2', '1');
+        var line = qdBox(bt); line.style.marginTop = '12px';
+        buy.parentNode.insertBefore(line, buy.nextSibling);
+      }
+    }
     document.querySelectorAll('._quantity_discount_banner').forEach(function (b) {
       if (b.getAttribute('data-nnd-qd2')) return;
       var t = qdTiers(b);
@@ -1344,7 +1355,8 @@
       b.parentNode.insertBefore(qdBox(t), b.nextSibling);
     });
   }
-  drawQd(); window.addEventListener('load', drawQd); setTimeout(drawQd, 1600); setTimeout(drawQd, 3500);
+  drawQd(); window.addEventListener('load', drawQd);
+  [1600, 3500, 6000, 10000].forEach(function (ms) { setTimeout(drawQd, ms); });   /* 구매 모듈은 최대 10초 기다렸다 붙는다 */
 
   /* ---------- 8. PC 플로팅 구매 바 ---------- */
   var bar = document.getElementById('nnd-fbar');
