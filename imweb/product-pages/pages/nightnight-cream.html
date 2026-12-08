@@ -676,6 +676,14 @@
 /* 병 — PC: 사진(600) 기준 비율로 겹쳐 놓는다. 피그마 실측 위치 */
 .nn2-bottle{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
 .nn2-pcb{position:absolute;z-index:2;width:20%;aspect-ratio:120/494}
+/* PC 따라오는 병: 01 병 자리에서 시작해 05 병 자리에서 끝나는 레일 안에서 sticky(화면 세로 가운데).
+   피그마의 병은 모든 장면에서 x=580(1280 기준) → 화면 가로 가운데. 레일이 켜지면 장면별 병은 자리만 남기고 숨긴다 */
+.nn2-journey{position:relative}
+.nn2-rail{position:absolute;left:50%;width:120px;margin-left:-60px;top:0;height:0;z-index:3;pointer-events:none;display:none}
+.nn2-rail__b{position:-webkit-sticky;position:sticky;top:calc(50vh - 247px);width:120px;height:494px}
+.nn2-rail__i{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+#nnd-story.nn2-follow .nn2-rail{display:block}
+#nnd-story.nn2-follow .nn2-pcb{visibility:hidden}
 .nn2-pcb img{width:100%;height:100%;object-fit:contain}
 .nn2-pcb--s1{left:84.67%;top:-41.17%}
 .nn2-pcb--s3{left:84.67%;top:-8.67%}
@@ -807,6 +815,7 @@
   .nn2-row--flip > .nn2-text{padding-left:0}
   .nn2-text{margin-top:36px}
   .nn2-pcb{display:none}
+  .nn2-rail{display:none!important}
 
   /* 모바일 병: 시계 위에서 서서히 나타나 잠시 고정(스크롤 여유 = 아래 padding) */
   .nn2-mob{display:block}
@@ -891,6 +900,11 @@
     </div>
   </section>
 
+  <!-- 01~05 장면 묶음: PC에서는 병 하나가 화면 가운데에 붙어 따라오며 장면마다 조명이 바뀐다 -->
+  <div class="nn2-journey">
+  <div class="nn2-rail" aria-hidden="true"><div class="nn2-rail__b">
+    <img class="nn2-rail__i" data-light="evening" alt="" draggable="false"><img class="nn2-rail__i" data-light="dusk" alt="" draggable="false"><img class="nn2-rail__i" data-light="night" alt="" draggable="false"><img class="nn2-rail__i" data-light="morning" alt="" draggable="false">
+  </div></div>
   <!-- 01 PM 11:00 · 제형 -->
   <section class="nn2-sec nn2-s1" id="nnd-ch1" data-bg="#F3F3E9,#F1E9D8,#EDD7B5,#E3B48E">
     <div class="nn2-wrap">
@@ -1052,6 +1066,8 @@
       </div>
     </div>
   </section>
+
+  </div><!-- /nn2-journey -->
 
   <!-- 06 리뷰 -->
   <section class="nn2-sec nn2-s6" data-bg="#F3F3E9">
@@ -1447,6 +1463,7 @@
           break;
         }
       }
+      paintRail(vh);
       var bg = rgb(c);
       if (bg !== lastBg) { lastBg = bg; root.style.setProperty('--nn2-bg', bg); root.style.setProperty('--seam', bg); }
       var L = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255, dark = L < 0.5;
@@ -1511,6 +1528,45 @@
       }, { rootMargin: '0px 0px -12% 0px' });
       ins.forEach(function (el) { iio.observe(el); });
     }
+
+    /* PC 따라오는 병 — 레일 위치는 장면별 병 자리(숨겨 둔 .nn2-pcb)를 재서 잡고, 조명은 화면 가운데에서 가까운 두 장면 사이를 섞는다 */
+    var journey = root.querySelector('.nn2-journey'), rail = root.querySelector('.nn2-rail');
+    var railImgs = rail ? [].slice.call(rail.querySelectorAll('.nn2-rail__i')) : [];
+    var pcbs = [].slice.call(root.querySelectorAll('.nn2-pcb'));
+    railImgs.forEach(function (im) { im.src = BASE2 + 'assets/cream/bottle-' + im.getAttribute('data-light') + '-pc.webp'; });
+    function layoutRail() {
+      var on = !!(rail && journey && pcbs.length) && window.innerWidth > 768;
+      root.classList.toggle('nn2-follow', on);
+      if (!on) return;
+      /* 떠오르기 연출(transform) 영향 없이 재려고 offsetTop으로 */
+      function off(el) { var y = 0; while (el && el !== journey) { y += el.offsetTop; el = el.offsetParent; } return y; }
+      var top = off(pcbs[0]), last = pcbs[pcbs.length - 1], bottom = off(last) + last.offsetHeight;
+      rail.style.top = top + 'px';
+      rail.style.height = (bottom - top) + 'px';
+    }
+    function paintRail(vh) {
+      if (!root.classList.contains('nn2-follow')) return;
+      var y = vh / 2, anchors = pcbs.map(function (p) {
+        var r = p.getBoundingClientRect(); return [r.top + r.height / 2, p.querySelector('img').getAttribute('data-light')];
+      });
+      var w = {}; railImgs.forEach(function (im) { w[im.getAttribute('data-light')] = 0; });
+      if (y <= anchors[0][0]) w[anchors[0][1]] = 1;
+      else if (y >= anchors[anchors.length - 1][0]) w[anchors[anchors.length - 1][1]] = 1;
+      else for (var i = 1; i < anchors.length; i++) {
+        if (y < anchors[i][0]) {
+          var t = (y - anchors[i - 1][0]) / (anchors[i][0] - anchors[i - 1][0]);
+          t = Math.max(0, Math.min(1, (t - 0.3) / 0.4)); t = t * t * (3 - 2 * t);   /* 두 장면 사이 가운데 40%에서만 섞는다 */
+          w[anchors[i - 1][1]] += 1 - t; w[anchors[i][1]] += t;
+          break;
+        }
+      }
+      railImgs.forEach(function (im) { im.style.opacity = Math.min(1, w[im.getAttribute('data-light')]).toFixed(3); });
+    }
+    layoutRail();
+    window.addEventListener('resize', layoutRail);
+    window.addEventListener('load', layoutRail);
+    setTimeout(layoutRail, 800);
+    root.addEventListener('click', function (e) { if (e.target.closest('.nn2-acc__btn')) setTimeout(layoutRail, 0); });
 
     function queue() { if (!raf2) raf2 = requestAnimationFrame(paint); }
     window.addEventListener('scroll', queue, { passive: true });
