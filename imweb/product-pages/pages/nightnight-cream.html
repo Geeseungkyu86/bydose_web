@@ -1859,7 +1859,7 @@
   /* 모바일 하단 바 C-1 (화면 폭 유리 바 + 작은 장바구니 칸 + 금액 붙은 구매). 2026-12-08 시안 선택.
      지금은 미리보기만: 상품 주소 끝에 &bd_bar=1. 켜기: BAR_ON = true.
      높이는 원래 바와 같은 72px이라 채널톡 버튼(아래 84px) 위치는 그대로 둔다. 버튼 동작은 아래 클릭 처리 그대로. */
-  var BAR_ON = false, barPrice = null;
+  var BAR_ON = true, barPrice = null;   /* 손님에게 켬 (대표 승인 2026-12-08). 끌 때 false */
   if (bar && (BAR_ON || /[?&]bd_bar=1\b/.test(location.search))) {
     var bst = document.createElement('style');
     bst.textContent = [
