@@ -1593,7 +1593,7 @@
 <script>
 (function () {
   /* 켜기: BUY_ON = true 로 바꾸고 main 병합. 그 전에는 주소에 &bd_buy=1 을 붙인 사람에게만 보인다. */
-  var BUY_ON = false;
+  var BUY_ON = true;   /* 손님에게 켬 (대표 승인 2026-12-08). 끌 때 false + router.js BUY_IDX + 아임웹 Header Code 상단 ON도 같이 */
   if (!BUY_ON && !/[?&]bd_(buy|story)=1\b/.test(location.search)) return;   /* 스토리 미리보기(&bd_story=1)에서도 같이 보인다 */
   /* 아임웹 상품 폼과 함수가 준비될 때까지 최대 10초 기다린다. 끝내 없으면 아무것도 안 함 */
   var tries = 0;
