@@ -326,6 +326,14 @@
 /* 모바일: 구매 시트 안에만 있는 수량별 할인 배너를 가격 아래에 복제(누르면 구매 시트) */
 .nnd-qd-inline{margin:12px 0 4px;cursor:pointer}
 @media (min-width:769px){.nnd-qd-inline{display:none!important}}
+/* 수량별 할인 배너를 우리 디자인으로 다시 그린 것(스크립트 7-1, 미리보기 중). 금액은 아임웹 배너(숨김)에서 읽는다 */
+.nnd-qd2{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;box-sizing:border-box;width:100%;padding:12px 16px;
+  border:1px solid rgba(42,42,41,.16);border-radius:10px;font-family:"42dot Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  font-size:13px;line-height:18px;word-break:keep-all;-webkit-font-smoothing:antialiased;text-align:left}
+.nnd-qd2__t{font-weight:600;color:#2A2A29!important}
+.nnd-qd2__l{display:flex;gap:6px 14px;flex-wrap:wrap}
+.nnd-qd2__l span{white-space:nowrap;color:#55554F!important}
+.nnd-qd2__l em{font-style:normal;font-weight:600;margin-right:4px;color:#2A2A29!important}
 /* 버튼 모서리 8px — 바(12px) 안쪽 여백 8px에 맞춘 값 */
 .nnd-fbar__btn{height:48px;padding:0 24px;border-radius:8px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:inherit;font-size:15px;font-weight:600;color:#2A2A29;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
 .nnd-fbar__btn:hover{background:rgba(255,255,255,.75)}
@@ -623,7 +631,7 @@
      - 병: PC는 사진 모서리에 겹쳐 놓고, 모바일은 시계 위에서 서서히 나타나 잠시 고정된다(01·03·05).
        장면별 조명 렌더(리뉴얼/크림-병-렌더링-명세.md)가 오면 assets/cream/ 에 넣고 BOTTLE_LIT 에 이름만 적는다.
      ============================================================ -->
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 #nnd-story.nn2{
   transition:color .5s ease;
@@ -680,13 +688,27 @@
 .nn2-stage__pin{display:flex;flex-direction:column;align-items:center}
 .nn2-mob{display:none}
 .nn2-clock{display:flex;flex-direction:column;align-items:center}
-.nn2-clock__face{position:relative;display:flex;align-items:flex-start;gap:0}
-.nn2-clock__ap{position:absolute;right:100%;top:2px;margin-right:5px;font-size:12px;line-height:12px}
-.nn2-clock__d{position:relative;display:block;width:42px;height:49px;margin-left:6px;border-radius:3px;background:#000;color:#fff!important;
-  font-family:"DIN Condensed","Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:48px;line-height:57px;text-align:center;letter-spacing:-1px;overflow:hidden}
-.nn2-clock__d:first-of-type{margin-left:0}
-.nn2-clock__d::after{content:"";position:absolute;left:0;right:0;top:24px;height:1px;background:var(--seam)}
-.nn2-clock__sub{margin-top:7px!important;font-size:21px;line-height:30px;font-weight:700;letter-spacing:-1px}
+.nn2-clock__face{position:relative;display:flex;align-items:flex-start;gap:6px}
+#nnd-story .nn2-clock__ap{position:absolute;right:100%;top:2px;margin-right:5px;font-size:12px;line-height:12px}
+/* 플립 카드 — 위·아래 반쪽(24px) 사이 1px 틈으로 배경이 비친다(피그마 숫자판). 화면에 들어오면 10:59 → 11:00 처럼 넘어간다 */
+.nn2-fc{position:relative;display:block;width:42px;height:49px;perspective:220px}
+.nn2-fc__h{position:absolute;left:0;right:0;height:24px;overflow:hidden;background:#000}
+.nn2-fc__t{top:0;border-radius:3px 3px 0 0}
+.nn2-fc__b{bottom:0;border-radius:0 0 3px 3px}
+#nnd-story.nn2 .nn2-fc__h b{position:absolute;left:0;right:0;height:49px;text-align:center;color:#fff!important;
+  font-family:"DIN Condensed","Barlow Condensed","Arial Narrow",sans-serif!important;font-weight:700!important;font-size:48px!important;line-height:57px!important;letter-spacing:-1px!important}
+.nn2-fc__t b{top:0}
+.nn2-fc__b b{bottom:0}
+.nn2-fc__ft{transform-origin:50% 100%;visibility:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
+.nn2-fc__fb{transform-origin:50% 0;transform:rotateX(90deg);visibility:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
+.nn2-fc.is-flip .nn2-fc__ft{visibility:visible;animation:nn2FlipT .3s ease-in forwards}
+.nn2-fc.is-flip .nn2-fc__fb{visibility:visible;animation:nn2FlipB .3s .3s ease-out forwards}
+@keyframes nn2FlipT{0%{transform:rotateX(0);filter:brightness(1)}100%{transform:rotateX(-90deg);filter:brightness(.6)}}
+@keyframes nn2FlipB{0%{transform:rotateX(90deg);filter:brightness(.6)}100%{transform:rotateX(0);filter:brightness(1)}}
+/* 시계 밑 문구 — 숫자가 넘어간 뒤 디졸브로 나타난다 */
+.nn2-clock__sub{margin-top:7px!important;font-size:21px;line-height:30px;font-weight:700;letter-spacing:-1px;
+  opacity:0;filter:blur(6px);transform:translateY(6px);transition:opacity 1s ease .55s,filter 1s ease .55s,transform 1s ease .55s}
+.nn2-clock.is-on .nn2-clock__sub{opacity:1;filter:none;transform:none}
 
 /* 리뷰 카드 */
 .nn2-rv{background:rgba(255,255,255,.4);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px 36px}
@@ -788,7 +810,7 @@
 
   /* 모바일 병: 시계 위에서 서서히 나타나 잠시 고정(스크롤 여유 = 아래 padding) */
   .nn2-mob{display:block}
-  .nn2-stage{margin-bottom:0!important}
+  .nn2-stage{margin-bottom:40px!important}   /* 시계와 사진 사이(피그마 40) */
   .nn2-stage::after{content:"";display:block;height:45vh}   /* sticky는 패딩 안쪽에서만 움직여서, 여유 공간은 내용으로 둔다 */
   .nn2-stage__pin{position:-webkit-sticky;position:sticky;top:calc(var(--sticky-top,0px) + 24px)}
   .nn2-mobb{width:104px;height:428px;margin-bottom:48px;opacity:0;transform:translateY(16px);filter:blur(6px);will-change:opacity,transform,filter}
@@ -867,7 +889,7 @@
     <div class="nn2-wrap">
       <div class="nn2-stage"><div class="nn2-stage__pin">
         <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="evening" alt="" draggable="false"></div>
-        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">PM</span><span class="nn2-clock__d">11</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">오늘도 잘자요</p></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">PM</span><span class="nn2-fc" data-from="10" data-to="11"></span><span class="nn2-fc" data-from="59" data-to="00"></span></div><p class="nn2-clock__sub">오늘도 잘자요</p></div>
       </div></div>
       <div class="nn2-row">
         <div class="nn2-media">
@@ -939,7 +961,7 @@
     <div class="nn2-wrap">
       <div class="nn2-stage"><div class="nn2-stage__pin">
         <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="night" alt="" draggable="false"></div>
-        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-clock__d">03</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">당신이 잠든 사이</p></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-fc" data-from="02" data-to="03"></span><span class="nn2-fc" data-from="59" data-to="00"></span></div><p class="nn2-clock__sub">당신이 잠든 사이</p></div>
       </div></div>
       <div class="nn2-row">
         <div class="nn2-media">
@@ -998,7 +1020,7 @@
     <div class="nn2-wrap">
       <div class="nn2-stage"><div class="nn2-stage__pin">
         <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="morning" alt="" draggable="false"></div>
-        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-clock__d">07</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">촉촉하게 깨어나는 아침</p></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-fc" data-from="06" data-to="07"></span><span class="nn2-fc" data-from="59" data-to="00"></span></div><p class="nn2-clock__sub">촉촉하게 깨어나는 아침</p></div>
       </div></div>
       <div class="nn2-row">
         <div class="nn2-media">
@@ -1276,15 +1298,53 @@
     if (banner && pay && !document.querySelector('.nnd-qd-inline')) {
       var box = document.createElement('div');
       box.className = 'nnd-qd-inline';
-      box.appendChild(banner.cloneNode(true));
+      var copy = banner.cloneNode(true);
+      copy.removeAttribute('data-nnd-qd2'); copy.style.display = '';   /* 7-1이 원본을 먼저 숨겼어도 복제본은 새로 그리게 */
+      box.appendChild(copy);
       box.addEventListener('click', function () {
         if (window.SITE_SHOP_DETAIL && SITE_SHOP_DETAIL.showMobileOptions) SITE_SHOP_DETAIL.showMobileOptions('buy');
       });
       pay.parentNode.insertBefore(box, pay.nextSibling);
+      if (typeof drawQd === 'function') drawQd();
     }
     return !!banner;   /* 배너가 아직 없으면 load·1.5초 뒤 한 번 더 */
   }
   if (!syncPrice()) { window.addEventListener('load', syncPrice); setTimeout(syncPrice, 1500); }
+
+  /* ---------- 7-1. 수량별 할인 배너 다시 그리기 (미리보기 &bd_buy=1 · &bd_story=1 에서만) ----------
+     아임웹 배너는 글자색이 인라인 !important라 CSS로 못 바꾼다. 배너는 숨기고(읽기용으로 남김) 같은 자리에
+     '2개 -11,800원 · 3개 -23,700원 · 4개 -31,600원' 줄을 새로 그린다. 관리자에서 할인을 바꾸면 따라 바뀐다. */
+  var QD_PREVIEW = /[?&]bd_(buy|story)=1\b/.test(location.search);
+  function qdTiers(banner) {
+    var qty = [], amt = [];
+    banner.querySelectorAll('span').forEach(function (sp) {
+      var t = sp.textContent.trim();
+      if (/^\d+개$/.test(t)) qty.push(t);
+      else if (/^[\d,]+원$/.test(t)) amt.push(t);
+    });
+    var out = [];
+    for (var i = 0; i < qty.length && i < amt.length; i++) out.push([qty[i], amt[i]]);
+    return out;
+  }
+  function qdBox(tiers) {
+    var el = document.createElement('div');
+    el.className = 'nnd-qd2';
+    el.innerHTML = '<span class="nnd-qd2__t">많이 담을수록 더 할인</span><span class="nnd-qd2__l">' +
+      tiers.map(function (t) { return '<span><em>' + t[0] + '</em>-' + t[1] + '</span>'; }).join('') + '</span>';
+    return el;
+  }
+  function drawQd() {
+    if (!QD_PREVIEW) return;
+    document.querySelectorAll('._quantity_discount_banner').forEach(function (b) {
+      if (b.getAttribute('data-nnd-qd2')) return;
+      var t = qdTiers(b);
+      if (!t.length) return;
+      b.setAttribute('data-nnd-qd2', '1');
+      b.style.display = 'none';
+      b.parentNode.insertBefore(qdBox(t), b.nextSibling);
+    });
+  }
+  drawQd(); window.addEventListener('load', drawQd); setTimeout(drawQd, 1600); setTimeout(drawQd, 3500);
 
   /* ---------- 8. PC 플로팅 구매 바 ---------- */
   var bar = document.getElementById('nnd-fbar');
@@ -1385,6 +1445,36 @@
         b.style.filter = p > 0.99 ? 'none' : 'blur(' + ((1 - p) * 6).toFixed(1) + 'px)';
       });
     }
+    /* 플립 시계: 카드를 만들고, 시계가 화면 안(아래 15%를 뺀 곳)으로 들어오면 한 번 넘긴다. 분 → 시 순서로 조금 어긋나게 */
+    function half(cls, v) { return '<span class="nn2-fc__h ' + cls + '"><b>' + v + '</b></span>'; }
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.nn2-fc').forEach(function (c) {
+      var a = c.getAttribute('data-from'), b = c.getAttribute('data-to');
+      c.innerHTML = half('nn2-fc__t nn2-fc__st', still ? b : a) + half('nn2-fc__b', still ? b : a) + half('nn2-fc__t nn2-fc__ft', a) + half('nn2-fc__b nn2-fc__fb', b);
+      c.setAttribute('aria-label', b);
+    });
+    function flip(clock) {
+      if (clock.getAttribute('data-flipped')) return;
+      clock.setAttribute('data-flipped', '1');
+      var cards = clock.querySelectorAll('.nn2-fc');
+      if (still) { clock.classList.add('is-on'); return; }
+      [cards[1], cards[0]].forEach(function (c, k) {
+        setTimeout(function () {
+          c.querySelector('.nn2-fc__st b').textContent = c.getAttribute('data-to');   /* 위 반쪽은 새 숫자(넘어가는 판 뒤에서 드러남) */
+          c.classList.add('is-flip');
+          setTimeout(function () { c.querySelector('.nn2-fc__b:not(.nn2-fc__fb) b').textContent = c.getAttribute('data-to'); }, 620);
+        }, 250 + k * 140);
+      });
+      clock.classList.add('is-on');
+    }
+    var clocks = [].slice.call(root.querySelectorAll('.nn2-clock'));
+    if ('IntersectionObserver' in window) {
+      var cio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { cio.unobserve(e.target); flip(e.target); } });
+      }, { rootMargin: '0px 0px -15% 0px', threshold: 1 });
+      clocks.forEach(function (c) { cio.observe(c); });
+    } else clocks.forEach(flip);
+
     function queue() { if (!raf2) raf2 = requestAnimationFrame(paint); }
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
@@ -1404,7 +1494,7 @@
 (function () {
   /* 켜기: BUY_ON = true 로 바꾸고 main 병합. 그 전에는 주소에 &bd_buy=1 을 붙인 사람에게만 보인다. */
   var BUY_ON = false;
-  if (!BUY_ON && !/[?&]bd_buy=1\b/.test(location.search)) return;
+  if (!BUY_ON && !/[?&]bd_(buy|story)=1\b/.test(location.search)) return;   /* 스토리 미리보기(&bd_story=1)에서도 같이 보인다 */
   /* 아임웹 상품 폼과 함수가 준비될 때까지 최대 10초 기다린다. 끝내 없으면 아무것도 안 함 */
   var tries = 0;
   (function wait() {
