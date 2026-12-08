@@ -763,25 +763,25 @@
 .nn2-s1{padding-top:40px}
 .nn2-s1 .nn2-stage{margin-bottom:320px}
 .nn2-s1 .nn2-rv--side{margin-top:84px}
-.nn2-s2{padding-top:200px}
+.nn2-s2{padding-top:280px}
 .nn2-s2__wide{position:relative;margin-top:120px}
 .nn2-s2__wide .nn2-media__box{aspect-ratio:1136/600}
 .nn2-s2__cols{display:grid;grid-template-columns:minmax(0,476fr) minmax(0,212fr) minmax(0,448fr);margin-top:48px}
 .nn2-s2__cols > :first-child{padding-left:28px}
 .nn2-s2__cols > :last-child{grid-column:3}
 .nn2-s2__cols .nn2-accs{margin-top:0}
-.nn2-s3{padding-top:200px}
+.nn2-s3{padding-top:280px}
 .nn2-s3 .nn2-stage{margin-bottom:240px}
 .nn2-s3 .nn2-rv--side{margin-top:84px}
-.nn2-s4{padding-top:200px}
-.nn2-s5{padding-top:300px}
+.nn2-s4{padding-top:280px}
+.nn2-s5{padding-top:360px}
 .nn2-s5 .nn2-stage{margin-bottom:140px}
-.nn2-s6{padding-top:200px;text-align:center}
+.nn2-s6{padding-top:320px;text-align:center}
 .nn2-s6__t{font-size:21px;line-height:30px;font-weight:700}
 .nn2-reviews{margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;text-align:left}
 .nn2-reviews .nn2-rv{min-height:169px}
-.nn2-s7{padding-top:200px}
-.nn2-s8{padding-top:200px;display:grid;grid-template-columns:minmax(0,688fr) minmax(0,448fr);align-items:start}
+.nn2-s7{padding-top:320px}
+.nn2-s8{padding-top:280px;display:grid;grid-template-columns:minmax(0,688fr) minmax(0,448fr);align-items:start}
 .nn2-s8 .nn2-head{padding-left:28px}
 .nn2-s8 .nn2-accs{margin-top:42px}
 .nn2-s8 .nn2-acc + .nn2-acc{margin-top:24px}
@@ -796,7 +796,7 @@
   .nn2-title{margin-top:12px!important;font-size:20px;line-height:30px}
   .nn2-body{margin-top:16px!important;font-size:15px;line-height:26px}
 
-  .nn2-intro{padding-top:72px;padding-bottom:96px}
+  .nn2-intro{padding-top:72px;padding-bottom:140px}
   .nn2-intro__t{font-size:26px;line-height:36px}
   .nn2-intro__b{margin-top:16px!important;font-size:15px;line-height:26px}
   .nn2-cards{margin-top:36px;grid-template-columns:1fr 1fr;gap:28px 16px}
@@ -845,23 +845,30 @@
   .nn2-spec__row dt{width:110px}
 
   .nn2-s1{padding-top:24px}
-  .nn2-s2{padding-top:96px}
+  .nn2-s2{padding-top:160px}
   .nn2-s2__wide{margin-top:36px}
   .nn2-s2__wide .nn2-media__box{aspect-ratio:342/200}
   .nn2-s2__cols{display:block;margin-top:28px}
   .nn2-s2__cols > :first-child{padding-left:0}
   .nn2-s2__cols .nn2-accs{margin-top:36px}
-  .nn2-s3,.nn2-s5{padding-top:96px}
-  .nn2-s4{padding-top:96px}
-  .nn2-s6{padding-top:96px}
+  .nn2-s3{padding-top:160px}
+  .nn2-s5{padding-top:200px}
+  .nn2-s4{padding-top:160px}
+  .nn2-s6{padding-top:180px}
   .nn2-s6__t{font-size:15px;line-height:24px}
-  .nn2-reviews{display:flex;gap:12px;margin:28px -24px 0;padding:4px 24px 16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nn2-reviews{display:flex;gap:12px;margin:28px -24px 0;padding:4px 24px 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .nn2-reviews::-webkit-scrollbar{display:none}
   .nn2-reviews .nn2-rv{flex:none;width:300px;min-height:0;scroll-snap-align:start}
-  .nn2-s7{padding-top:96px}
-  .nn2-s8{display:block;padding-top:96px}
+  .nn2-s7{padding-top:180px}
+  .nn2-s8{display:block;padding-top:160px}
   .nn2-s8 .nn2-head{padding-left:0}
   .nn2-s8 .nn2-accs{margin-top:28px}
+}
+/* 섹션 안 덩어리가 화면에 들어올 때 아래에서 천천히 떠오른다(섹션 사이 연출 분리) */
+#nnd-story.nn2 .nn2-in{opacity:0;transform:translateY(32px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#nnd-story.nn2 .nn2-in.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  #nnd-story.nn2 .nn2-in{opacity:1;transform:none;transition:none}
 }
 @media (prefers-reduced-motion:reduce){
   .nn2-mobb{opacity:1!important;transform:none!important;filter:none!important}
@@ -1486,6 +1493,23 @@
       }, { rootMargin: '0px 0px -15% 0px', threshold: 1 });
       clocks.forEach(function (c) { cio.observe(c); });
     } else clocks.forEach(flip);
+
+    /* 떠오르기: 장면마다 사진·글·카드 덩어리를 따로 띄운다. 한 번 나타나면 그대로 */
+    var ins = [].slice.call(root.querySelectorAll('.nn2-intro__t,.nn2-intro__b,.nn2-card,.nn2-media,.nn2-text,.nn2-rv--side,.nn2-s2__head,.nn2-s2__wide,.nn2-s2__cols > *,.nn2-s6__t,.nn2-reviews,.nn2-head,.nn2-s8 > .nn2-accs'));
+    if ('IntersectionObserver' in window) {
+      ins.forEach(function (el) { el.classList.add('nn2-in'); });
+      var iio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          iio.unobserve(e.target);
+          /* 같은 줄에 함께 들어온 것(카드 4장 등)은 조금씩 늦게 */
+          var sib = e.target.parentNode ? [].indexOf.call(e.target.parentNode.children, e.target) : 0;
+          e.target.style.transitionDelay = (e.target.classList.contains('nn2-card') ? sib * 0.12 : 0) + 's';
+          e.target.classList.add('is-in');
+        });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      ins.forEach(function (el) { iio.observe(el); });
+    }
 
     function queue() { if (!raf2) raf2 = requestAnimationFrame(paint); }
     window.addEventListener('scroll', queue, { passive: true });
