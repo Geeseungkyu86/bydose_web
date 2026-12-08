@@ -905,13 +905,13 @@
   <!-- 01~05 장면 묶음: PC에서는 병 하나가 화면 가운데에 붙어 따라오며 장면마다 조명이 바뀐다 -->
   <div class="nn2-journey">
   <div class="nn2-rail" aria-hidden="true"><div class="nn2-rail__b">
-    <img class="nn2-rail__i" data-light="evening" alt="" draggable="false"><img class="nn2-rail__i" data-light="dusk" alt="" draggable="false"><img class="nn2-rail__i" data-light="night" alt="" draggable="false"><img class="nn2-rail__i" data-light="morning" alt="" draggable="false">
+    <img class="nn2-rail__i" data-light="base" alt="" draggable="false"><img class="nn2-rail__i" data-light="dusk" alt="" draggable="false"><img class="nn2-rail__i" data-light="night" alt="" draggable="false"><img class="nn2-rail__i" data-light="morning" alt="" draggable="false">
   </div></div>
   <!-- 01 PM 11:00 · 제형 -->
   <section class="nn2-sec nn2-s1" id="nnd-ch1" data-bg="#F3F3E9,#F1E9D8,#EDD7B5,#E3B48E">
     <div class="nn2-wrap">
       <div class="nn2-stage"><div class="nn2-stage__pin">
-        <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="evening" alt="" draggable="false"></div>
+        <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="base" alt="" draggable="false"></div>
         <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">PM</span><span class="nn2-fc" data-from="10" data-to="11"></span><span class="nn2-fc" data-from="59" data-to="00"></span></div><p class="nn2-clock__sub">오늘도 잘자요</p></div>
       </div></div>
       <div class="nn2-row">
@@ -921,7 +921,7 @@
               <iframe data-src="https://player.vimeo.com/video/1217189885?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;dnt=1" title="제형" allow="autoplay; fullscreen; picture-in-picture"></iframe>
             </div>
           </div>
-          <div class="nn2-pcb nn2-pcb--s1"><img class="nn2-bottle" data-light="evening" alt="" draggable="false"></div>
+          <div class="nn2-pcb nn2-pcb--s1"><img class="nn2-bottle" data-light="base" alt="" draggable="false"></div>
         </div>
         <div class="nn2-text">
           <p class="nn2-label">부드러운 젤-크림 제형</p>
@@ -1417,7 +1417,7 @@
     var BASE2 = (window.BYDOSE_PAGES || {}).base || ((window.BYDOSE_PAGES || {}).sources || ['https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'])[0];
     /* 장면별 조명 렌더(2026-12-08 납품, 리뉴얼/크림-병-렌더링-명세.md): bottle-{evening|dusk|night|morning}-{pc|mobile}.webp
        PC 240×988(120×494의 2배), 모바일 208×856(104×428의 2배). 원본 PNG는 리뉴얼/proto/img/cream-bottle/ */
-    var BOTTLE_LIT = { evening: 1, dusk: 1, night: 1, morning: 1 };
+    var BOTTLE_LIT = { base: 1, evening: 1, dusk: 1, night: 1, morning: 1 };  /* 01은 배경이 밝아 조명 없는 원래 병(base)을 쓴다 (대표 결정 2026-12-08) */
     root.querySelectorAll('[data-nn2-src]').forEach(function (im) { im.src = BASE2 + im.getAttribute('data-nn2-src'); });
     root.querySelectorAll('[data-nn2-bg]').forEach(function (el) { el.style.backgroundImage = 'url(' + BASE2 + el.getAttribute('data-nn2-bg') + ')'; });
     root.querySelectorAll('img.nn2-bottle').forEach(function (im) {
