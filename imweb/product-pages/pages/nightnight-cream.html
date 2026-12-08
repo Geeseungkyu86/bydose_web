@@ -680,7 +680,9 @@
    피그마의 병은 모든 장면에서 x=580(1280 기준) → 화면 가로 가운데. 레일이 켜지면 장면별 병은 자리만 남기고 숨긴다 */
 .nn2-journey{position:relative}
 .nn2-rail{position:absolute;left:50%;width:120px;margin-left:-60px;top:0;height:0;z-index:3;pointer-events:none;display:none}
-.nn2-rail__b{position:-webkit-sticky;position:sticky;top:calc(50vh - 247px);width:120px;height:494px}
+.nn2-rail__b{position:absolute;left:0;top:0;width:120px;height:494px}
+.nn2-rail__b.is-fix{position:fixed;top:calc(50vh - 247px)}
+.nn2-rail__b.is-end{top:auto;bottom:0}
 .nn2-rail__i{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 #nnd-story.nn2-follow .nn2-rail{display:block}
 #nnd-story.nn2-follow .nn2-pcb{visibility:hidden}
@@ -1546,6 +1548,11 @@
     }
     function paintRail(vh) {
       if (!root.classList.contains('nn2-follow')) return;
+      /* 병 위치: sticky 대신 직접 고정한다 (아임웹 body의 overflow-x:hidden이 sticky를 깨뜨림) */
+      var rr = rail.getBoundingClientRect(), bx = rail.firstElementChild, top0 = vh / 2 - 247;
+      var fix = rr.top < top0 && rr.bottom > top0 + 494, end = rr.bottom <= top0 + 494;
+      bx.classList.toggle('is-fix', fix); bx.classList.toggle('is-end', end);
+      bx.style.left = fix ? Math.round(rr.left) + 'px' : '';
       var y = vh / 2, anchors = pcbs.map(function (p) {
         var r = p.getBoundingClientRect(); return [r.top + r.height / 2, p.querySelector('img').getAttribute('data-light')];
       });
