@@ -629,7 +629,7 @@
      - 배경: 섹션마다 적은 색(data-bg)을 이어 붙여, 화면 가운데 높이의 색 하나로 부드럽게 바꾼다(끊기는 경계 없음).
        글자색도 배경 밝기에 따라 같이 바뀐다.
      - 병: PC는 사진 모서리에 겹쳐 놓고, 모바일은 시계 위에서 서서히 나타나 잠시 고정된다(01·03·05).
-       장면별 조명 렌더(리뉴얼/크림-병-렌더링-명세.md)가 오면 assets/cream/ 에 넣고 BOTTLE_LIT 에 이름만 적는다.
+       장면별 조명 렌더는 assets/cream/bottle-{장면}-{pc|mobile}.webp (스크립트 9의 BOTTLE_LIT).
      ============================================================ -->
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -1397,13 +1397,14 @@
   /* ---------- 9. 스토리 v2: 이미지 주소 · 병 · 아코디언 · 배경색 · 모바일 병 ---------- */
   if (V2) {
     var BASE2 = (window.BYDOSE_PAGES || {}).base || ((window.BYDOSE_PAGES || {}).sources || ['https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'])[0];
-    /* 장면별 조명 렌더가 오면 파일 이름만 적는다. 예: { evening: 'bottle-evening.webp', dusk: ..., night: ..., morning: ... } */
-    var BOTTLE_LIT = {};
+    /* 장면별 조명 렌더(2026-12-08 납품, 리뉴얼/크림-병-렌더링-명세.md): bottle-{evening|dusk|night|morning}-{pc|mobile}.webp
+       PC 240×988(120×494의 2배), 모바일 208×856(104×428의 2배). 원본 PNG는 리뉴얼/proto/img/cream-bottle/ */
+    var BOTTLE_LIT = { evening: 1, dusk: 1, night: 1, morning: 1 };
     root.querySelectorAll('[data-nn2-src]').forEach(function (im) { im.src = BASE2 + im.getAttribute('data-nn2-src'); });
     root.querySelectorAll('[data-nn2-bg]').forEach(function (el) { el.style.backgroundImage = 'url(' + BASE2 + el.getAttribute('data-nn2-bg') + ')'; });
     root.querySelectorAll('img.nn2-bottle').forEach(function (im) {
-      var f = BOTTLE_LIT[im.getAttribute('data-light')];
-      im.src = BASE2 + 'assets/cream/' + (f || 'st-bottle.webp');
+      var light = im.getAttribute('data-light'), size = im.closest('.nn2-mobb') ? 'mobile' : 'pc';
+      im.src = BASE2 + 'assets/cream/' + (BOTTLE_LIT[light] ? 'bottle-' + light + '-' + size + '.webp' : 'st-bottle.webp');
     });
 
     root.querySelectorAll('.nn2-acc__btn').forEach(function (btn) {
