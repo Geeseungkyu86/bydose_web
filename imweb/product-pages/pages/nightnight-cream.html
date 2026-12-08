@@ -1845,6 +1845,7 @@
       Array.prototype.forEach.call(opts, function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
       el.classList.add('on'); el.setAttribute('aria-checked', 'true');
       sum.textContent = el.getAttribute('data-price');
+      if (barPrice) barPrice.textContent = el.getAttribute('data-price');
       nums(sum);
       setQty(+el.getAttribute('data-qty'));
     }
@@ -1854,6 +1855,36 @@
 
   /* 모바일 하단 고정 버튼: 원래는 옵션 창을 여는데, 그 창은 숨겼으니 카드에서 고른 구성으로 바로 진행 */
   var bar = document.querySelector('.cart_btn');
+
+  /* 모바일 하단 바 C-1 (화면 폭 유리 바 + 작은 장바구니 칸 + 금액 붙은 구매). 2026-12-08 시안 선택.
+     지금은 미리보기만: 상품 주소 끝에 &bd_bar=1. 켜기: BAR_ON = true.
+     높이는 원래 바와 같은 72px이라 채널톡 버튼(아래 84px) 위치는 그대로 둔다. 버튼 동작은 아래 클릭 처리 그대로. */
+  var BAR_ON = false, barPrice = null;
+  if (bar && (BAR_ON || /[?&]bd_bar=1\b/.test(location.search))) {
+    var bst = document.createElement('style');
+    bst.textContent = [
+      ".cart_btn.bd-bar{padding:10px 15px 14px!important;background:rgba(243,243,233,.42)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:0!important;border-top:1px solid rgba(255,255,255,.55)!important;box-shadow:none!important}",
+      ".cart_btn.bd-bar .pay-box{display:grid!important;grid-template-columns:48px 1fr;gap:8px;width:100%!important;margin:0!important;padding:0!important}",
+      ".cart_btn.bd-bar .cart_btn_child{display:block!important;width:48px!important;float:none!important;margin:0!important;padding:0!important}",
+      ".cart_btn.bd-bar a.defualt-cart{display:flex!important;align-items:center;justify-content:center;width:48px!important;height:48px!important;padding:0!important;margin:0!important;border:1px solid rgba(255,255,255,.6)!important;border-radius:14px!important;background:rgba(255,255,255,.35)!important;box-shadow:none!important}",
+      ".cart_btn.bd-bar a.defualt-cart svg{width:22px;height:22px}",
+      ".cart_btn.bd-bar a.defualt.buy{display:flex!important;align-items:center;justify-content:center;gap:10px;width:auto!important;height:48px!important;line-height:48px!important;margin:0!important;padding:0!important;float:none!important;border:0!important;border-radius:14px!important;background:#2A2A29!important;color:#F3F3E9!important;font:400 15px \"42dot Sans\",\"Asta Sans\",-apple-system,sans-serif!important;letter-spacing:.02em}",
+      ".cart_btn.bd-bar .bd-bar-p{opacity:.55;font-family:-apple-system,BlinkMacSystemFont,\"Helvetica Neue\",sans-serif;font-feature-settings:\"tnum\"}"
+    ].join('\n');
+    document.head.appendChild(bst);
+    bar.classList.add('bd-bar');
+    var barCart = bar.querySelector('a.defualt-cart'), barBuy = bar.querySelector('a.defualt.buy');
+    if (barCart) {
+      barCart.setAttribute('aria-label', '장바구니');
+      barCart.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#2A2A29" stroke-width="1.1" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+    }
+    if (barBuy) {
+      var onOpt = box.querySelector('.bd-opt.on');
+      barBuy.innerHTML = '<span>구매하기</span><span class="bd-bar-p"></span>';
+      barPrice = barBuy.querySelector('.bd-bar-p');
+      barPrice.textContent = onOpt ? onOpt.getAttribute('data-price') : '';
+    }
+  }
   if (bar) bar.addEventListener('click', function (e) {
     var a = e.target.closest('a.defualt-cart, a.defualt');
     if (!a) return;
