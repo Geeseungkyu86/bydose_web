@@ -1617,7 +1617,7 @@
   if (!anchor || !btnBuy || !btnCart) return;
 
   var BASE = ((window.BYDOSE_PAGES || {}).sources || ['https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'])[0];
-  var IMG = BASE + 'assets/cream/bottle-cut.png';
+  var IMG = BASE + 'assets/cream/bottle-cut.webp';
   var OPTIONS = [
     { qty: 2, name: '2개 세트', sub: '한 병에 23,000원', perk: '무료배송', price: '46,000원', was: '57,800원', pics: 2 },
     { qty: 1, name: '단품', sub: '1개 · 배송비 3,000원', perk: '', price: '28,900원', was: '', pics: 1 }
@@ -1648,7 +1648,7 @@
     '.bd-buy .bd-label{font-size:13px;font-weight:500;margin:0 0 12px}',
     '.bd-buy .bd-opt{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:start;padding:16px 18px 14px 14px;margin-top:8px;border:1px solid var(--line);cursor:pointer;background:transparent;transition:background .25s,border-color .25s,opacity .25s;opacity:.72}',
     '.bd-buy .bd-opt.on{background:#FBFAF4;border-color:var(--ink);opacity:1}',
-    /* 배경이 투명한 병 사진(assets/cream/bottle-cut.png). 그림자 없이(대표 결정 2026-12-04). 2개는 뒤 병을 조금 작게 겹친다 */
+    /* 배경이 투명한 병 사진(assets/cream/bottle-cut.webp). 그림자 없이(대표 결정 2026-12-04). 2개는 뒤 병을 조금 작게 겹친다 */
     '.bd-buy .bd-pic{height:68px;display:flex;align-items:flex-end;justify-content:center}',
     '.bd-buy .bd-pic img{height:64px;width:auto;max-width:none;display:block}',
     '.bd-buy .bd-pic img+img{margin-left:-4px;height:56px}',
