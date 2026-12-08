@@ -1819,6 +1819,7 @@
   }
 
   form.classList.add('bd-buy-on');
+  document.documentElement.classList.remove('bd-buy-wait');   /* router.js가 깜빡임 막으려 가려 둔 구매 영역을 보인다 */
 
   /* 정기구독이 다시 켜져 결제구분이 생기면 단품 구매(아임웹 표기 '1회 구매')로 둔다. 정기배송은 다른 상품(67·68)으로 판다 */
   function oneTime() {

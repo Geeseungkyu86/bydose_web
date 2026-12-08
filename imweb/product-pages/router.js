@@ -40,11 +40,26 @@
   }
   var file = preview ? 'pages/' + preview + '.html' : PAGES[idx];
   if (!file) return;
+
+  /* 구매 모듈이 켜진 상품은 아임웹 원래 구매 영역이 잠깐 보였다가 바뀌는 깜빡임이 생긴다(2026-12-08).
+     페이지 파일을 받는 동안 구매 영역만 투명하게 가려 두고, 구매 모듈이 카드를 넣으면 보인다.
+     안전장치: 4초 안에 구매 모듈이 준비를 못 하거나 페이지를 못 받으면 원래 아임웹 화면을 그대로 보인다.
+     BUY_IDX는 페이지 파일의 BUY_ON과 같이 켠다. 미리보기(&bd_buy=1, &bd_story=1)는 늘 가린다. */
+  var BUY_IDX = {};   /* 켤 때: { '63': 1 } */
+  if (BUY_IDX[idx] || (idx === '63' && (params.get('bd_buy') === '1' || params.get('bd_story') === '1'))) {
+    var de = document.documentElement, st = document.createElement('style');
+    st.textContent = 'html.bd-buy-wait #prod_goods_form{opacity:0!important}' +
+      '#prod_goods_form{transition:opacity .25s ease}';
+    document.head.appendChild(st);
+    if (!document.querySelector('#prod_goods_form.bd-buy-on')) de.classList.add('bd-buy-wait');
+    setTimeout(function () { de.classList.remove('bd-buy-wait'); }, 4000);
+  }
   root.setAttribute('data-bd-page', file);
 
   (function get(i) {
     if (i >= sources.length) {
       root.setAttribute('data-bd-error', 'page');
+      document.documentElement.classList.remove('bd-buy-wait');
       if (window.console) console.warn('[bydose-pages] 상세를 받지 못함', file);
       return;
     }
