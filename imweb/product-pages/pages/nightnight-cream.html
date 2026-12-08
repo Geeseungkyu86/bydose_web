@@ -613,11 +613,505 @@
 
   <div class="nnd-lightbox" aria-hidden="true"><img alt=""></div>
 </div>
+
+<!-- ============================================================
+     스토리 v2 (2026-12-08) — 피그마 "크림 상세 정리안 · PC 1280 / 모바일 390"
+     지금은 미리보기 전용: 상품 주소 끝에 &bd_story=1 을 붙인 사람에게만 위 #nnd-story 내용이 이걸로 바뀐다.
+     켜기: 아래 스크립트의 STORY_V2_ON = true.
+     - 배경: 섹션마다 적은 색(data-bg)을 이어 붙여, 화면 가운데 높이의 색 하나로 부드럽게 바꾼다(끊기는 경계 없음).
+       글자색도 배경 밝기에 따라 같이 바뀐다.
+     - 병: PC는 사진 모서리에 겹쳐 놓고, 모바일은 시계 위에서 서서히 나타나 잠시 고정된다(01·03·05).
+       장면별 조명 렌더(리뉴얼/크림-병-렌더링-명세.md)가 오면 assets/cream/ 에 넣고 BOTTLE_LIT 에 이름만 적는다.
+     ============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+#nnd-story.nn2{
+  transition:color .5s ease;
+  --nn2-bg:#F3F3E9; --fg:#2A2A29; --fg-soft:rgba(42,42,41,.5); --seam:#F3F3E9;
+  background:var(--nn2-bg); color:var(--fg);
+  /* 상세 본문 폭 밖까지 배경색을 넓힌다(조상이 overflow:hidden이면 거기서 잘린다) */
+  box-shadow:0 0 0 100vmax var(--nn2-bg); clip-path:inset(0 -100vmax);
+  padding-bottom:120px;
+}
+#nnd-story.nn2 .nn2-c,#nnd-story.nn2 .nn2-c *{color:inherit}
+#nnd-story .nn2-wrap{max-width:1184px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.nn2 .nn2-hl{color:#D35B40!important}
+.nn2-sec{position:relative}
+
+/* 타이포 — PC 1280 기준 */
+.nn2-label{font-size:18px;line-height:18px;font-weight:300}
+.nn2-title{margin-top:24px!important;font-size:24px;line-height:34px;font-weight:700}
+.nn2-body{margin-top:24px!important;font-size:21px;line-height:32px;font-weight:400}
+
+/* 00 인트로 */
+.nn2-intro{padding-top:200px;padding-bottom:200px;text-align:center}
+.nn2-intro__t{font-size:48px;line-height:60px;font-weight:700}
+.nn2-intro__b{margin:24px auto 0!important;font-size:24px;line-height:35px;font-weight:500}
+.nn2-cards{margin:60px auto 0;max-width:1104px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:left}
+.nn2-card__img{aspect-ratio:258/300;border-radius:12px;overflow:hidden;background:#d9d9d9}
+.nn2-card__img img{width:100%;height:100%;object-fit:cover}
+.nn2-card__d{margin-top:24px!important;font-size:21px;line-height:35px}
+.nn2-card__d b{font-weight:700}
+
+/* 사진 + 글 줄 (사진 600 · 간격 88 · 글 448) */
+.nn2-row{display:grid;grid-template-columns:minmax(0,600fr) minmax(0,88fr) minmax(0,448fr);align-items:center}
+.nn2-row > .nn2-media{grid-column:1;grid-row:1}
+.nn2-row > .nn2-text{grid-column:3;grid-row:1}
+.nn2-row--flip{grid-template-columns:minmax(0,476fr) minmax(0,60fr) minmax(0,600fr)}
+.nn2-row--flip > .nn2-media{grid-column:3}
+.nn2-row--flip > .nn2-text{grid-column:1;padding-left:28px}
+.nn2-media{position:relative}
+.nn2-media__box{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#d9d9d9}
+.nn2-media__box > img{width:100%;height:100%;object-fit:cover}
+.nn2-media__box .nnd-vid{position:absolute;inset:0}
+
+/* 병 — PC: 사진(600) 기준 비율로 겹쳐 놓는다. 피그마 실측 위치 */
+.nn2-bottle{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.nn2-pcb{position:absolute;z-index:2;width:20%;aspect-ratio:120/494}
+.nn2-pcb img{width:100%;height:100%;object-fit:contain}
+.nn2-pcb--s1{left:84.67%;top:-41.17%}
+.nn2-pcb--s3{left:84.67%;top:-8.67%}
+.nn2-pcb--s4{left:-4.67%;top:-6.83%}
+.nn2-pcb--s5{left:84.67%;top:-8.83%}
+.nn2-pcb--s2{left:44.72%;top:66.83%;width:10.56%}
+
+/* 시계(플립 숫자판) */
+.nn2-stage{position:relative}
+.nn2-stage__pin{display:flex;flex-direction:column;align-items:center}
+.nn2-mob{display:none}
+.nn2-clock{display:flex;flex-direction:column;align-items:center}
+.nn2-clock__face{position:relative;display:flex;align-items:flex-start;gap:0}
+.nn2-clock__ap{position:absolute;right:100%;top:2px;margin-right:5px;font-size:12px;line-height:12px}
+.nn2-clock__d{position:relative;display:block;width:42px;height:49px;margin-left:6px;border-radius:3px;background:#000;color:#fff!important;
+  font-family:"DIN Condensed","Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:48px;line-height:57px;text-align:center;letter-spacing:-1px;overflow:hidden}
+.nn2-clock__d:first-of-type{margin-left:0}
+.nn2-clock__d::after{content:"";position:absolute;left:0;right:0;top:24px;height:1px;background:var(--seam)}
+.nn2-clock__sub{margin-top:7px!important;font-size:21px;line-height:30px;font-weight:700;letter-spacing:-1px}
+
+/* 리뷰 카드 */
+.nn2-rv{background:rgba(255,255,255,.4);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px 36px}
+.nn2-rv__stars{display:flex;gap:4px}
+.nn2-rv__stars svg{width:16px;height:16px;fill:currentColor}
+.nn2-rv__t{margin-top:10px!important;font-size:21px;line-height:32px}
+.nn2-rv__a{margin-top:10px!important;font-size:16px;line-height:21px;opacity:.5}
+.nn2-rv--side{width:calc(482 / 1136 * 100%);margin-left:auto}
+
+/* 아코디언 */
+.nn2-accs{margin-top:48px}
+.nn2-acc + .nn2-acc{margin-top:60px}
+.nn2-accs--tight .nn2-acc + .nn2-acc{margin-top:24px}
+.nn2-acc__btn{display:flex!important;width:100%;align-items:center;justify-content:space-between;padding:0 0 12px!important;border-bottom:1px solid currentColor!important;
+  font-size:21px!important;line-height:32px!important;font-weight:700!important;color:inherit!important}
+.nn2-acc__icon{font-weight:300;transition:transform .25s ease}
+.nn2-acc__btn[aria-expanded="true"] .nn2-acc__icon{transform:rotate(45deg)}
+.nn2-acc__panel{padding:20px 0 8px;font-size:18px;line-height:28px}
+.nn2-acc__panel[hidden]{display:none}
+.nn2-acc__panel p + p{margin-top:14px!important}
+.nn2-acc__panel .nnd-kv dt{color:inherit;opacity:.6}
+.nn2-acc__panel ol,.nn2-acc__panel ul{margin:0;padding-left:20px}
+.nn2-flow + .nn2-flow{margin-top:20px}
+.nn2-flow__t{font-weight:700}
+.nn2-flow__n{white-space:nowrap;font-size:16px}
+.nn2-cert{display:block;width:100%;cursor:zoom-in}
+.nn2-cert img{width:100%;height:auto}
+
+/* 사용감 지표 */
+.nn2-rates{margin-top:48px;display:flex;flex-direction:column;gap:24px}
+.nn2-rate{display:flex;align-items:center;font-size:21px;line-height:32px;font-weight:700}
+.nn2-rate span{width:96px}
+.nn2-rate i{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:16px}
+.nn2-rate i.o{background:none;border:1px solid currentColor}
+
+/* 향 노트 */
+.nn2-notes{margin-top:72px;display:flex;flex-direction:column;gap:36px}
+.nn2-note{display:flex;align-items:center;gap:16px}
+.nn2-note img{width:100px;height:100px;border-radius:36px;object-fit:cover;flex:none}
+.nn2-note__t{font-size:21px;line-height:21px;font-weight:700}
+.nn2-note__d{margin-top:10px!important;font-size:21px;line-height:30px}
+.nn2-quote{margin-top:24px!important;font-size:30px;line-height:42px;font-weight:500}
+
+/* 정보 행 */
+.nn2-spec{margin-top:80px}
+.nn2-spec__row{display:flex;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--fg-soft);font-size:21px;line-height:32px;font-weight:700}
+.nn2-spec__row + .nn2-spec__row{margin-top:24px}
+.nn2-spec__row dt{width:72px;flex:none;opacity:.5}
+.nn2-spec__row dd{margin:0}
+
+/* 섹션 배치(PC) */
+.nn2-s1{padding-top:40px}
+.nn2-s1 .nn2-stage{margin-bottom:320px}
+.nn2-s1 .nn2-rv--side{margin-top:84px}
+.nn2-s2{padding-top:200px}
+.nn2-s2__wide{position:relative;margin-top:120px}
+.nn2-s2__wide .nn2-media__box{aspect-ratio:1136/600}
+.nn2-s2__cols{display:grid;grid-template-columns:minmax(0,476fr) minmax(0,212fr) minmax(0,448fr);margin-top:48px}
+.nn2-s2__cols > :first-child{padding-left:28px}
+.nn2-s2__cols > :last-child{grid-column:3}
+.nn2-s2__cols .nn2-accs{margin-top:0}
+.nn2-s3{padding-top:200px}
+.nn2-s3 .nn2-stage{margin-bottom:240px}
+.nn2-s3 .nn2-rv--side{margin-top:84px}
+.nn2-s4{padding-top:200px}
+.nn2-s5{padding-top:300px}
+.nn2-s5 .nn2-stage{margin-bottom:140px}
+.nn2-s6{padding-top:200px;text-align:center}
+.nn2-s6__t{font-size:21px;line-height:30px;font-weight:700}
+.nn2-reviews{margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;text-align:left}
+.nn2-reviews .nn2-rv{min-height:169px}
+.nn2-s7{padding-top:200px}
+.nn2-s8{padding-top:200px;display:grid;grid-template-columns:minmax(0,688fr) minmax(0,448fr);align-items:start}
+.nn2-s8 .nn2-head{padding-left:28px}
+.nn2-s8 .nn2-accs{margin-top:42px}
+.nn2-s8 .nn2-acc + .nn2-acc{margin-top:24px}
+
+/* ============================================================
+   모바일 — 피그마 "모바일 390" (좌우 24, 글 폭 342)
+   ============================================================ */
+@media (max-width:768px){
+  #nnd-story.nn2{padding-bottom:140px}
+  .nn2-wrap{padding:0 24px}
+  .nn2-label{font-size:13px;line-height:20px}
+  .nn2-title{margin-top:12px!important;font-size:20px;line-height:30px}
+  .nn2-body{margin-top:16px!important;font-size:15px;line-height:26px}
+
+  .nn2-intro{padding-top:72px;padding-bottom:96px}
+  .nn2-intro__t{font-size:26px;line-height:36px}
+  .nn2-intro__b{margin-top:16px!important;font-size:15px;line-height:26px}
+  .nn2-cards{margin-top:36px;grid-template-columns:1fr 1fr;gap:28px 16px}
+  .nn2-card__img{aspect-ratio:163/188}
+  .nn2-card__d{margin-top:12px!important;font-size:14px;line-height:22px}
+
+  .nn2-row,.nn2-row--flip{display:block}
+  .nn2-row--flip > .nn2-text{padding-left:0}
+  .nn2-text{margin-top:36px}
+  .nn2-pcb{display:none}
+
+  /* 모바일 병: 시계 위에서 서서히 나타나 잠시 고정(스크롤 여유 = 아래 padding) */
+  .nn2-mob{display:block}
+  .nn2-stage{margin-bottom:0!important}
+  .nn2-stage::after{content:"";display:block;height:45vh}   /* sticky는 패딩 안쪽에서만 움직여서, 여유 공간은 내용으로 둔다 */
+  .nn2-stage__pin{position:-webkit-sticky;position:sticky;top:calc(var(--sticky-top,0px) + 24px)}
+  .nn2-mobb{width:104px;height:428px;margin-bottom:48px;opacity:0;transform:translateY(16px);filter:blur(6px);will-change:opacity,transform,filter}
+  .nn2-mobb img{width:100%;height:100%;object-fit:contain}
+  .nn2-clock__sub{font-size:21px}
+
+  .nn2-rv{padding:20px}
+  .nn2-rv__t{font-size:15px;line-height:24px}
+  .nn2-rv__a{font-size:13px;line-height:18px}
+  .nn2-rv--side{width:auto;margin-top:36px!important}
+
+  .nn2-accs{margin-top:36px}
+  .nn2-acc + .nn2-acc{margin-top:24px}
+  .nn2-acc__btn{padding:0 0 10px!important;font-size:16px!important;line-height:24px!important}
+  .nn2-acc__panel{padding:16px 0 4px;font-size:14px;line-height:22px}
+  .nn2-flow__n{white-space:normal;font-size:13px}
+
+  .nn2-rates{margin-top:28px;gap:12px}
+  .nn2-rate{font-size:14px;line-height:22px}
+  .nn2-rate span{width:64px}
+  .nn2-rate i{width:6px;height:6px;margin-right:14px}
+
+  .nn2-notes{margin-top:36px;gap:24px}
+  .nn2-note img{width:64px;height:64px;border-radius:24px}
+  .nn2-note__t{font-size:15px;line-height:20px}
+  .nn2-note__d{margin-top:4px!important;font-size:14px;line-height:22px}
+  .nn2-quote{margin-top:16px!important;font-size:20px;line-height:30px}
+
+  .nn2-spec{margin-top:36px}
+  .nn2-spec__row{gap:24px;padding-bottom:16px;font-size:14px;line-height:22px}
+  .nn2-spec__row + .nn2-spec__row{margin-top:16px}
+  .nn2-spec__row dt{width:110px}
+
+  .nn2-s1{padding-top:24px}
+  .nn2-s2{padding-top:96px}
+  .nn2-s2__wide{margin-top:36px}
+  .nn2-s2__wide .nn2-media__box{aspect-ratio:342/200}
+  .nn2-s2__cols{display:block;margin-top:28px}
+  .nn2-s2__cols > :first-child{padding-left:0}
+  .nn2-s2__cols .nn2-accs{margin-top:36px}
+  .nn2-s3,.nn2-s5{padding-top:96px}
+  .nn2-s4{padding-top:96px}
+  .nn2-s6{padding-top:96px}
+  .nn2-s6__t{font-size:15px;line-height:24px}
+  .nn2-reviews{display:flex;gap:12px;margin:28px -24px 0;padding:4px 24px 16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nn2-reviews::-webkit-scrollbar{display:none}
+  .nn2-reviews .nn2-rv{flex:none;width:300px;min-height:0;scroll-snap-align:start}
+  .nn2-s7{padding-top:96px}
+  .nn2-s8{display:block;padding-top:96px}
+  .nn2-s8 .nn2-head{padding-left:0}
+  .nn2-s8 .nn2-accs{margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nn2-mobb{opacity:1!important;transform:none!important;filter:none!important}
+}
+</style>
+
+<template id="nnd-story-v2">
+  <!-- 00 인트로 · 굿나잇 시퀀스 -->
+  <section class="nn2-sec nn2-intro" data-bg="#F3F3E9">
+    <div class="nn2-wrap">
+      <div class="nn2-intro__t">굿나잇 시퀀스™<br>좋은 잠 = 좋은 피부를 위한 설계</div>
+      <p class="nn2-intro__b">잠든 사이 피부가 회복하기 좋은 환경을 위한 설계.<br>은은한 향에 잠들고, 밤새 채우고, 촘촘히 지켜서<br>촉촉한 아침을 맞이하세요.</p>
+      <!-- 카드 사진은 피그마에서 아직 빈 자리 — 임시로 본문 사진을 넣음(교체 예정) -->
+      <div class="nn2-cards">
+        <div class="nn2-card"><div class="nn2-card__img"><img data-nn2-src="assets/cream/st-forest.webp" alt="" loading="lazy"></div><p class="nn2-card__d"><b>아로마 웰니스.</b> 좋은 향을 넘어, 잠들기 전 심리 상태를 고려한 향을 담았습니다.</p></div>
+        <div class="nn2-card"><div class="nn2-card__img"><img data-nn2-src="assets/cream/st-water.webp" alt="" loading="lazy"></div><p class="nn2-card__d"><b>수분 채우기.</b> 히알루론산 5종과 AQUAXYL™의 조합으로, 수분을 채우고 순환시키세요.</p></div>
+        <div class="nn2-card"><div class="nn2-card__img"><img data-nn2-src="assets/cream/st-morning.webp" alt="" loading="lazy"></div><p class="nn2-card__d"><b>결 정리.</b> 두 가지 발효성분이 지친 피부에 영양을 더하고 피부결을 정돈해줍니다.</p></div>
+        <div class="nn2-card"><div class="nn2-card__img"><img src="https://cdn.imweb.me/upload/S2024082705e460c86991c/a19e5ef7e9433.png" alt="" loading="lazy"></div><p class="nn2-card__d"><b>보호.</b> 엑토인과 세라마이드 5종이 채운 수분을 놓치지 않도록 보호합니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 PM 11:00 · 제형 -->
+  <section class="nn2-sec nn2-s1" id="nnd-ch1" data-bg="#F3F3E9,#F1E9D8,#EDD7B5,#E3B48E">
+    <div class="nn2-wrap">
+      <div class="nn2-stage"><div class="nn2-stage__pin">
+        <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="evening" alt="" draggable="false"></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">PM</span><span class="nn2-clock__d">11</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">오늘도 잘자요</p></div>
+      </div></div>
+      <div class="nn2-row">
+        <div class="nn2-media">
+          <div class="nn2-media__box">
+            <div class="nnd-vid nnd-vid--169" style="background-image:url(https://i.vimeocdn.com/video/2188812504-83314b1905a3b2a4234b66c86f2c7c4c4ddc4cee17474fc11246d96b5c48b05a-d_1280?region=us)">
+              <iframe data-src="https://player.vimeo.com/video/1217189885?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;dnt=1" title="제형" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+          <div class="nn2-pcb nn2-pcb--s1"><img class="nn2-bottle" data-light="evening" alt="" draggable="false"></div>
+        </div>
+        <div class="nn2-text">
+          <p class="nn2-label">부드러운 젤-크림 제형</p>
+          <div class="nn2-title">무겁지 않게,<br>아침까지 촉촉하게.</div>
+          <p class="nn2-body">편안한 밤을 위해 필요한 가벼움만 담았어요.<br>촉촉함은 두껍고 무거운 것으로 채우는 게 아니거든요.<br>가벼운 젤-크림이 부드럽게 발리고, 번들거림 없이 산뜻하게 스며들어요.</p>
+          <div class="nn2-rates" aria-label="사용감 지표">
+            <div class="nn2-rate"><span>발림성</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="nn2-rate"><span>끈적임</span><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="nn2-rv nn2-rv--side"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">밤에 바르고 잠들어도 오전까지 촉촉한 느낌이에요.<br>…피부가 당기지 않아서 너무 좋아요!</p><p class="nn2-rv__a">구매평 · youm****</p></div>
+    </div>
+  </section>
+
+  <!-- 02 향 · 아로마 웰니스 -->
+  <section class="nn2-sec nn2-s2" data-bg="#E3B48E,#C98E7E,#9A7790,#62627F,#33374C,#1A1C24">
+    <div class="nn2-wrap">
+      <div style="padding-left:28px" class="nn2-s2__head">
+        <p class="nn2-label">「아로마 웰니스」</p>
+        <div class="nn2-title">잠들기 전 ‘편안함’까지 고려한<br>기분 좋은 향</div>
+        <p class="nn2-body" style="max-width:448px">차분한 마음은 ‘좋은 잠’을, 좋은 잠은 ‘좋은 피부’를 만든다는 믿음으로, 나잇나잇 크림은 좋은 향을 넘어, 잠들기 전 심리 상태를 고려한 향을 담았습니다.</p>
+      </div>
+      <div class="nn2-s2__wide">
+        <div class="nn2-media__box"><img data-nn2-src="assets/cream/st-forest.webp" alt="비에 젖은 나무 껍질" loading="lazy"></div>
+        <div class="nn2-pcb nn2-pcb--s2"><img class="nn2-bottle" data-light="dusk" alt="" draggable="false"></div>
+      </div>
+      <div class="nn2-s2__cols">
+        <div>
+          <p class="nn2-body" style="margin-top:0!important;font-weight:500">향과 감정의 연결을 연구하는 CPL AROMAS의<br>「아로마 웰니스」 라인으로 조향했습니다.</p>
+          <p class="nn2-quote">비 갠 직후 숲속을 걷는 듯,<br>촉촉하면서도 포근한 향을 느껴보세요.</p>
+          <div class="nn2-notes">
+            <div class="nn2-note"><img src="https://cdn.imweb.me/upload/S2024082705e460c86991c/94054a636a2b5.png" alt=""><div><p class="nn2-note__t">Herbal · 허브</p><p class="nn2-note__d">라벤더 줄기를 손 문지른듯 싱그러운 허브</p></div></div>
+            <div class="nn2-note"><img src="https://cdn.imweb.me/upload/S2024082705e460c86991c/ad3f1682940d8.png" alt=""><div><p class="nn2-note__t">Earthy · 흙향</p><p class="nn2-note__d">비에 젖은 흙에서 느껴지는 짙은 대지의 향</p></div></div>
+            <div class="nn2-note"><img src="https://cdn.imweb.me/upload/S2024082705e460c86991c/72c01a2ff3f9f.png" alt=""><div><p class="nn2-note__t">Woody · 나무향</p><p class="nn2-note__d">이끼 낀 나무 껍질의 깊고 차분함</p></div></div>
+          </div>
+        </div>
+        <div class="nn2-accs">
+          <div class="nn2-acc">
+            <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>조향 설계</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+            <div class="nn2-acc__panel" hidden>
+              <div class="nn2-flow"><p class="nn2-flow__t">상쾌하고 시원하게 시작합니다</p><p class="nn2-flow__n"><b>TOP</b> | 라벤더·라반딘·베르가못·오렌지·자몽·클라리 세이지</p></div>
+              <div class="nn2-flow"><p class="nn2-flow__t">은은하고 부드럽게 이어집니다</p><p class="nn2-flow__n"><b>MIDDLE</b> | 자스민·라벤더·로즈마리·네롤리·핑크 페퍼·유칼립투스·바질</p></div>
+              <div class="nn2-flow"><p class="nn2-flow__t">깊고 차분하게 남습니다</p><p class="nn2-flow__n"><b>BASE</b> | 머스크·앰버·시더우드·베티버·파출리·톤카</p></div>
+            </div>
+          </div>
+          <div class="nn2-acc">
+            <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>「아로마 웰니스」 인증서</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+            <div class="nn2-acc__panel" hidden>
+              <button type="button" class="nn2-cert" data-nnd-zoom="https://cdn.imweb.me/upload/S2024082705e460c86991c/5e1e93ed0466b.png" aria-label="인증서 크게 보기"><img data-src="https://cdn.imweb.me/upload/S2024082705e460c86991c/5e1e93ed0466b.png" alt="CPL Aromas AromaWellness 인증서"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 AM 03:00 · 수분 채우기 -->
+  <section class="nn2-sec nn2-s3" id="nnd-ch2" data-bg="#1A1C24,#1A1C24">
+    <div class="nn2-wrap">
+      <div class="nn2-stage"><div class="nn2-stage__pin">
+        <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="night" alt="" draggable="false"></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-clock__d">03</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">당신이 잠든 사이</p></div>
+      </div></div>
+      <div class="nn2-row">
+        <div class="nn2-media">
+          <div class="nn2-media__box"><img data-nn2-src="assets/cream/st-water.webp" alt="" loading="lazy"></div>
+          <div class="nn2-pcb nn2-pcb--s3"><img class="nn2-bottle" data-light="night" alt="" draggable="false"></div>
+        </div>
+        <div class="nn2-text">
+          <p class="nn2-label">수분 채우기</p>
+          <div class="nn2-title">밤 사이 수분을 채우고 순환 시켜요.<br>한 번 발라도 오래가는 촉촉함.</div>
+          <p class="nn2-body"><span class="nn2-hl">히알루론산 5종</span>과 <span class="nn2-hl">AQUAXYL™</span>의 조합이, 밤 사이 수분을 채우고 순환시킵니다.<br>크기와 형태가 다른 <span class="nn2-hl">히알루론산 5종</span>이 수분을 채우면, <span class="nn2-hl">AQUAXYL™</span>이 수분 통로를 따라 수분이 고르게 오가도록 돕습니다.</p>
+          <div class="nn2-accs nn2-accs--tight">
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>5-히알루론산</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>물을 붙잡는 기본 형태에<br>잘게 분해한 형태, 그물처럼 연결한 형태까지.</p><p>구조가 다른 5종 히알루론산이<br>물 분자를 끌어당겨 붙잡고,<br>피부 표면에 촉촉한 보습막을 형성해<br>메마른 피부 구석구석 수분을 가득 채워줍니다.</p></div>
+            </div>
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>AQUAXYL™</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>자일리톨 계열의 3종 보습 복합체로<br>피부의 수분 통로인 아쿠아포린-3에 작용해<br>수분 이동을 돕고, 피부가 수분을 머금을 수 있게 해줍니다.</p><p>수분이 오가는 길부터, 수분을 간직하는 힘까지.<br>잠든 사이 촉촉함을 놓치지 마세요.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nn2-rv nn2-rv--side"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">밤사이 피부를 촉촉하게 유지해 주는 느낌입니다.<br>아침에 일어나면 피부결도 한층 부드러워 보여요.</p><p class="nn2-rv__a">구매평 · hhj1****</p></div>
+    </div>
+  </section>
+
+  <!-- 04 피부 보호하기 (끝부분에서 새벽 기운) -->
+  <section class="nn2-sec nn2-s4" data-bg="#1A1C24,#1A1C24,#4B4256">
+    <div class="nn2-wrap">
+      <div class="nn2-row nn2-row--flip">
+        <div class="nn2-media">
+          <div class="nn2-media__box"><img data-nn2-src="assets/cream/st-water.webp" alt="" loading="lazy" style="transform:scaleX(-1)"></div>
+          <div class="nn2-pcb nn2-pcb--s4"><img class="nn2-bottle" data-light="night" alt="" draggable="false"></div>
+        </div>
+        <div class="nn2-text">
+          <p class="nn2-label">피부 보호하기</p>
+          <div class="nn2-title">극한 환경을 버티는 미생물의 힘으로<br>수분을 지키는 이중 장벽 케어.</div>
+          <p class="nn2-body">채운 수분을 놓치지 않도록, <span class="nn2-hl">엑토인</span>과 <span class="nn2-hl">세라마이드 5종</span>이 보호합니다.<br><span class="nn2-hl">엑토인</span>이 건조함과 외부 스트레스로부터 피부를 지키고, <span class="nn2-hl">세라마이드 5종</span>은 수분이 빠져나가는 길을 줄입니다.</p>
+          <div class="nn2-accs">
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>엑토인</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>사막이나 소금호수 같은 극한 환경에 사는 미생물이<br>스스로를 보호하기 위해 만들어내는 천연 물질입니다.</p><p>주변의 물 분자와 상호작용해 수분층을 형성하고,<br>건조함과 외부 스트레스로부터 피부를 지켜줍니다.</p><p>가득 채운 수분을 쉽게 잃지 않도록,<br>엑토인이 밤사이 촉촉함을 보호해 줍니다.</p></div>
+            </div>
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>5-세라마이드</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>피부 장벽을 구성하는 여러 종류의 세라마이드.<br>5종 세라마이드로 장벽에 필요한 지질을 보충해,<br>각질세포 사이를 촘촘하게 메워줍니다.</p><p>탄탄하게 세워진 장벽이 수분의 손실을 줄이고,<br>외부 자극에도 쉽게 흔들리지 않게 도와줍니다.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 AM 07:00 · 피부 컨디셔닝 (새벽빛 → 아침) -->
+  <section class="nn2-sec nn2-s5" id="nnd-ch3" data-bg="#B9A3A0,#E3D3C2,#ECE5D9,#F3F3E9">
+    <div class="nn2-wrap">
+      <div class="nn2-stage"><div class="nn2-stage__pin">
+        <div class="nn2-mob nn2-mobb"><img class="nn2-bottle" data-light="morning" alt="" draggable="false"></div>
+        <div class="nn2-clock"><div class="nn2-clock__face"><span class="nn2-clock__ap">AM</span><span class="nn2-clock__d">07</span><span class="nn2-clock__d">00</span></div><p class="nn2-clock__sub">촉촉하게 깨어나는 아침</p></div>
+      </div></div>
+      <div class="nn2-row">
+        <div class="nn2-media">
+          <div class="nn2-media__box"><img data-nn2-src="assets/cream/st-morning.webp" alt="" loading="lazy"></div>
+          <div class="nn2-pcb nn2-pcb--s5"><img class="nn2-bottle" data-light="morning" alt="" draggable="false"></div>
+        </div>
+        <div class="nn2-text">
+          <p class="nn2-label">피부 컨디셔닝</p>
+          <div class="nn2-title">밤 사이 편안하게,<br>아침엔 맑게</div>
+          <p class="nn2-body">아미노산·유기산·비타민·미네랄·다당류 등 발효 유래 성분으로 지친 피부에 영양을 더하고, 피부결을 정돈해 줍니다. 맑은 피부결로 아침을 시작하세요.</p>
+          <div class="nn2-accs nn2-accs--tight">
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>비피다 발효여과물</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>유익균으로 알려진 비피다균을 발효해 얻은 성분으로,<br>아미노산·유기산·다당류 등<br>다양한 발효 유래 성분을 담고 있습니다.</p><p>하루 동안 지친 피부에 영양을 더해,<br>밤사이 편안한 피부 컨디션을<br>유지하도록 도와줍니다.</p></div>
+            </div>
+            <div class="nn2-acc">
+              <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>갈락토미세스 발효여과물</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+              <div class="nn2-acc__panel" hidden><p>아미노산·유기산·비타민·미네랄 등<br>다양한 성분을 담은 발효여과물입니다.</p><p>이 중 아미노산은 각질층이 수분을 머금도록 돕고<br>거칠어진 피부결을 매끄럽게 정돈해 줍니다.</p><p>아침마다 푸석해 보이던 피부를<br>촉촉하고 맑게 가꿔주세요.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 리뷰 -->
+  <section class="nn2-sec nn2-s6" data-bg="#F3F3E9">
+    <div class="nn2-wrap">
+      <div class="nn2-s6__t">GOOD NIGHT = GOOD SKIN<br>오늘 밤에 바르고, 내일 아침 피부를 만져보세요</div>
+      <div class="nn2-reviews">
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">자기 전에 발라두면 다음 날 아침까지 촉촉함이 남아있어서 좋아요.</p><p class="nn2-rv__a">구매평 · mic****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">나이트 크림이라고 믿을 수 없을 정도로 가볍고 산뜻합니다! 하지만 매우 촉촉하게 남는다는 느낌이었습니다.</p><p class="nn2-rv__a">구매평 · sixb****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">산뜻한 버터(?)를 바르는 것처럼 너무 부드럽게 발리면서도 속은 촉촉하고 보송한 느낌으로 마무리가 됩니다.</p><p class="nn2-rv__a">구매평 · chae****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">밤에 바르고 잠들어도 오전까지 촉촉한 느낌이에요. 하루종일 야외활동이 잦은데, 덕분에 피부가 당기지 않게 되어서 너무 좋아요!</p><p class="nn2-rv__a">구매평 · youm****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">자기 전에 바르면 산뜻하게 스며들어서 더운 날씨에도 부담없이 쓸 수 있었어요.</p><p class="nn2-rv__a">구매평 · jake****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">45년째 건조한 피부로 살고있는데요 아직도 제 건조함을 채워줄 화장품을 못찾았었는데 이건 좀 다르네요~</p><p class="nn2-rv__a">구매평 · daso****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">보통 나이트 크림은 리치하고 무거운 제형이 많은데, 이건 가벼운데 발림성도 좋고 촉촉해서 부담없이 바르고 잘 수 있어요!</p><p class="nn2-rv__a">구매평 · skeb****</p></div>
+        <div class="nn2-rv"><div class="nn2-rv__stars" aria-label="별점 5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg></div><p class="nn2-rv__t">사용해보니 밤사이 피부를 촉촉하게 유지해 주는 느낌입니다. 아침에 일어나면 피부결도 한층 부드러워 보여 만족하며 사용하고 있습니다</p><p class="nn2-rv__a">구매평 · hhj1****</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 사용 방법 -->
+  <section class="nn2-sec nn2-s7" data-bg="#F3F3E9">
+    <div class="nn2-wrap">
+      <div class="nn2-row">
+        <div class="nn2-media">
+          <div class="nn2-media__box">
+            <div class="nnd-vid nnd-vid--11" data-nn2-bg="assets/cream/st-howto.webp">
+              <iframe data-src="https://player.vimeo.com/video/1217189883?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;dnt=1" title="사용법" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="nn2-text">
+          <p class="nn2-label">사용 방법</p>
+          <div class="nn2-title">기초 마지막 단계에 바르세요</div>
+          <p class="nn2-body">적당량을 손에 덜어, 얼굴에 마사지하듯<br>부드럽게 바릅니다.</p>
+          <dl class="nn2-spec">
+            <div class="nn2-spec__row"><dt>사용순서</dt><dd>세안 후 기초 마지막 단계에서</dd></div>
+            <div class="nn2-spec__row"><dt>사용량</dt><dd>1-2회 펌프 &nbsp;*0.2mL - 0.4mL</dd></div>
+            <div class="nn2-spec__row"><dt>향</dt><dd>허벌·우디·플로럴</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 제품 정보 -->
+  <section class="nn2-sec" data-bg="#F3F3E9">
+    <div class="nn2-wrap nn2-s8">
+      <div class="nn2-head">
+        <p class="nn2-label">제품 정보</p>
+        <div class="nn2-title">구매 전 확인해 주세요</div>
+      </div>
+      <div class="nn2-accs">
+        <div class="nn2-acc">
+          <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>상품정보 제공고시</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+          <div class="nn2-acc__panel" hidden><dl class="nnd-kv"><dt>내용물의 용량</dt><dd>50mL</dd><dt>제품 주요 사양</dt><dd>모든 피부용</dd><dt>사용기한 또는 개봉 후 사용기간</dt><dd>별도 표기</dd><dt>사용방법</dt><dd>적당량을 취해 피부에 골고루 펴 바릅니다.</dd><dt>화장품제조업자</dt><dd>(주)미도코스메틱</dd><dt>화장품책임판매업자</dt><dd>H&amp;B코스메틱</dd><dt>맞춤형화장품판매업자</dt><dd>해당없음</dd><dt>제조국</dt><dd>대한민국</dd><dt>기능성 화장품 심사·보고</dt><dd>해당사항 없음</dd><dt>품질보증기준</dt><dd>소비자분쟁해결기준에 의거 보상</dd><dt>소비자상담</dt><dd>홈페이지 채팅 상담</dd></dl></div>
+        </div>
+        <div class="nn2-acc">
+          <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>전성분</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+          <div class="nn2-acc__panel" hidden><p>정제수, 글리세린, 2,3-부탄다이올, 글리세레스-26, 다이프로필렌글라이콜, 글리세릴폴리아크릴레이트, 다이에톡시에틸석시네이트, 카프릴릭/카프릭트라이글리세라이드, 자일리톨, 자일리틸글루코사이드, 무수자일리톨, 하이드로제네이티드레시틴, 글라이코스핑고리피드, 헥실라우레이트, 소듐피씨에이, 글루타믹애씨드, 1,2-헥산다이올, 부틸렌글라이콜, 프로판다이올, 글리세릴스테아레이트에스이, 소듐하이알루로네이트, 세라마이드이오피, 세라마이드엔에스, 세라마이드엔피, 세라마이드에이에스, 세라마이드에이피, 피토스핑고신, 콜레스테롤, 세테아릴알코올, 스테아릭애씨드, 하이알루로닉애씨드, 갈락토미세스발효여과물, 비피다발효여과물, 펜틸렌글라이콜, 트로메타민, 엑토인, 하이드롤라이즈드콜라겐, 메도우폼씨오일, 다이소듐이디티에이, 소듐하이알루로네이트크로스폴리머, 하이드록시프로필트라이모늄하이알루로네이트, 하이드롤라이즈드하이알루로닉애씨드, 향료, 시트릭애씨드, 호호바씨오일, 에틸헥실글리세린, 카프릴릴글라이콜</p></div>
+        </div>
+        <div class="nn2-acc">
+          <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>사용 시 주의사항</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+          <div class="nn2-acc__panel" hidden><ol><li>이상 증상이나 부작용이 있는 경우 전문의 등과 상담할 것</li><li>상처가 있는 부위 등에는 사용을 자제할 것</li><li>어린이의 손이 닿지 않는 곳 및 직사광선을 피해서 보관할 것</li></ol></div>
+        </div>
+        <div class="nn2-acc">
+          <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>배송 안내</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+          <div class="nn2-acc__panel" hidden><dl class="nnd-kv"><dt>배송지역</dt><dd>전국 가능 (군부대 일부 지역은 제외)</dd><dt>배송기간</dt><dd>입금 확인 후 2~4일 가량 소요되며, 지역별 택배업체 사정에 따라 약간의 차이가 있을 수 있습니다.</dd><dt>배송비</dt><dd>기본 3,000원 · 도서산간 별도<br>2개부터 무료배송 (단품은 3,000원)</dd></dl></div>
+        </div>
+        <div class="nn2-acc">
+          <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>교환·반품 안내</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
+          <div class="nn2-acc__panel" hidden><ul><li>단순 변심에 따른 교환/반품은 상품 수령 후 7일 이내 가능합니다. (배송비 고객 부담)</li><li>반송 주소: (우)05345<br>서울 강동구 길동 99-1 1층 화장품총판</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="nnd-lightbox" aria-hidden="true"><img alt=""></div>
+</template>
+
 <script>
 (function () {
   var root = document.getElementById('nnd-story');
   if (!root || root.getAttribute('data-nnd-init')) return;
   root.setAttribute('data-nnd-init', '1');
+
+  /* ---------- 0. 스토리 v2 (피그마 정리안) — 미리보기: 주소 끝에 &bd_story=1 ---------- */
+  var STORY_V2_ON = false;
+  var v2tpl = document.getElementById('nnd-story-v2');
+  var V2 = !!v2tpl && (STORY_V2_ON || /[?&]bd_story=1\b/.test(location.search));
+  if (V2) { root.innerHTML = v2tpl.innerHTML; root.classList.add('nn2'); }
 
   /* ---------- 1. 상세정보 탭 본문으로 옮기기 ---------- */
   var homeSection = root.closest('.section_wrap, [id^="s20"]');   /* 위젯이 원래 있던 아임웹 섹션 */
@@ -820,6 +1314,82 @@
   window.addEventListener('scroll', function () { if (!barTick) { barTick = true; setTimeout(check, 50); } }, { passive: true });
   window.addEventListener('resize', check);
   check();
+
+  /* ---------- 9. 스토리 v2: 이미지 주소 · 병 · 아코디언 · 배경색 · 모바일 병 ---------- */
+  if (V2) {
+    var BASE2 = (window.BYDOSE_PAGES || {}).base || ((window.BYDOSE_PAGES || {}).sources || ['https://cdn.jsdelivr.net/gh/geeseungkyu86/bydose_web@main/imweb/product-pages/'])[0];
+    /* 장면별 조명 렌더가 오면 파일 이름만 적는다. 예: { evening: 'bottle-evening.webp', dusk: ..., night: ..., morning: ... } */
+    var BOTTLE_LIT = {};
+    root.querySelectorAll('[data-nn2-src]').forEach(function (im) { im.src = BASE2 + im.getAttribute('data-nn2-src'); });
+    root.querySelectorAll('[data-nn2-bg]').forEach(function (el) { el.style.backgroundImage = 'url(' + BASE2 + el.getAttribute('data-nn2-bg') + ')'; });
+    root.querySelectorAll('img.nn2-bottle').forEach(function (im) {
+      var f = BOTTLE_LIT[im.getAttribute('data-light')];
+      im.src = BASE2 + 'assets/cream/' + (f || 'st-bottle.webp');
+    });
+
+    root.querySelectorAll('.nn2-acc__btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        btn.nextElementSibling.hidden = open;
+        if (!open) btn.nextElementSibling.querySelectorAll('img[data-src]').forEach(function (im) {
+          im.src = im.getAttribute('data-src'); im.removeAttribute('data-src');
+        });
+        paint();
+      });
+    });
+
+    /* 배경색: 섹션마다 적은 색을 섹션 안에 고르게 놓고, 화면 55% 높이에 해당하는 색을 섞어 칠한다.
+       화면 전체가 한 색이라 경계선이 생기지 않고, 스크롤에 따라 연속으로 바뀐다. */
+    var bgSecs = [].slice.call(root.querySelectorAll('[data-bg]')).map(function (el) {
+      return { el: el, cols: el.getAttribute('data-bg').split(',').map(function (h) {
+        h = h.trim(); return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];
+      }) };
+    });
+    var mobBottles = [].slice.call(root.querySelectorAll('.nn2-mobb'));
+    var lastBg = '', lastDark = null, raf2 = 0;
+    function rgb(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+    function paint() {
+      raf2 = 0;
+      var vh = window.innerHeight, y = vh * 0.55, stops = [];
+      bgSecs.forEach(function (s) {
+        var r = s.el.getBoundingClientRect(), n = s.cols.length;
+        /* 색을 섹션 안에 칸 가운데마다 놓는다. 섹션 경계에 두 색이 같은 자리에 겹치면 그 자리에서 색이 툭 바뀌기 때문 */
+        s.cols.forEach(function (c, i) { stops.push([r.top + r.height * (i + 0.5) / n, c]); });
+      });
+      var c = stops[0][1];
+      if (y >= stops[stops.length - 1][0]) c = stops[stops.length - 1][1];
+      else for (var i = 1; i < stops.length; i++) {
+        if (y < stops[i][0]) {
+          var a = stops[i - 1], b = stops[i], span = b[0] - a[0], t = span > 0 ? (y - a[0]) / span : 1;
+          t = Math.max(0, Math.min(1, t)); if (y < a[0]) t = 0;
+          c = [a[1][0] + (b[1][0] - a[1][0]) * t, a[1][1] + (b[1][1] - a[1][1]) * t, a[1][2] + (b[1][2] - a[1][2]) * t];
+          break;
+        }
+      }
+      var bg = rgb(c);
+      if (bg !== lastBg) { lastBg = bg; root.style.setProperty('--nn2-bg', bg); root.style.setProperty('--seam', bg); }
+      var L = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255, dark = L < 0.5;
+      if (dark !== lastDark) {
+        lastDark = dark;
+        root.style.setProperty('--fg', dark ? '#F3F3E9' : '#2A2A29');
+        root.style.setProperty('--fg-soft', dark ? 'rgba(243,243,233,.5)' : 'rgba(42,42,41,.5)');
+      }
+      /* 모바일 병: 무대 윗변이 화면 90% → 45%로 올라오는 동안 서서히 나타난다(디졸브). 이후 sticky로 고정 */
+      if (window.innerWidth <= 768) mobBottles.forEach(function (b) {
+        var top = b.closest('.nn2-stage').getBoundingClientRect().top;
+        var p = Math.max(0, Math.min(1, (vh * 0.9 - top) / (vh * 0.45)));
+        p = p * p * (3 - 2 * p);
+        b.style.opacity = p.toFixed(3);
+        b.style.transform = 'translateY(' + ((1 - p) * 16).toFixed(1) + 'px)';
+        b.style.filter = p > 0.99 ? 'none' : 'blur(' + ((1 - p) * 6).toFixed(1) + 'px)';
+      });
+    }
+    function queue() { if (!raf2) raf2 = requestAnimationFrame(paint); }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    paint(); setTimeout(paint, 500); window.addEventListener('load', paint);
+  }
 })();
 </script>
 

@@ -33,7 +33,8 @@
   var preview = (params.get('bd_page') || '').replace(/[^a-z0-9-]/gi, '');
   /* 미리보기 주소(&bd_page= 또는 &bd_buy=1)는 GitHub에서 먼저 받는다. jsDelivr는 캐시 비우기가 자주 막혀서(하루 몇 번 이상 → 수십 분)
      방금 병합한 내용이 미리보기에 늦게 뜬다. GitHub raw는 5분 안에 새 내용. 일반 손님은 그대로 jsDelivr 먼저. */
-  if (preview || params.get('bd_buy') === '1') {
+  /* 로컬 확인(_mock_shop_view, 상대 경로 sources)에서는 GitHub로 돌리지 않는다 */
+  if ((preview || params.get('bd_buy') === '1' || params.get('bd_story') === '1') && /^https?:/.test(sources[0])) {
     var raw = 'https://raw.githubusercontent.com/geeseungkyu86/bydose_web/main/imweb/product-pages/';
     sources = [raw].concat(sources.filter(function (u) { return u.indexOf('raw.githubusercontent.com') < 0; }));
   }
@@ -49,7 +50,7 @@
     }
     fetch(sources[i] + file + '?v=' + v, { credentials: 'omit' })
       .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
-      .then(mount)
+      .then(function (html) { cfg.base = sources[i]; window.BYDOSE_PAGES = cfg; mount(html); })   /* 실제로 받은 경로 — 위젯이 이미지 주소에 쓴다 */
       .catch(function () { get(i + 1); });
   })(0);
 
