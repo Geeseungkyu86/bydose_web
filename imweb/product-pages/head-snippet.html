@@ -1,0 +1,23 @@
+<!-- ============================================================
+     바이도즈 구매 영역 깜빡임 막기 (2026-12-08)
+     붙이는 곳: 아임웹 관리자 > 환경 설정 > SEO·헤더 코드 > '헤더 코드'(<head>). 사이트 전체에 들어가지만
+     나잇나잇 크림(idx=63)에서 구매 모듈이 켜졌을 때만 동작하고, 다른 페이지에서는 아무것도 하지 않는다.
+
+     하는 일: 페이지가 그려지기 전에 아임웹 구매 영역(#prod_goods_form)만 투명하게 둔다.
+     구매 모듈(pages/nightnight-cream.html)이 카드를 넣으면 bd-buy-wait를 지워 보인다.
+     안전장치: 4초 안에 준비가 안 되면 원래 아임웹 화면을 그대로 보인다. 숨기기만 하고 아무것도 지우지 않는다.
+
+     구매 모듈을 손님에게 켤 때(BUY_ON = true): 아래 ON을 true로 바꿔 다시 붙인다.
+     ============================================================ -->
+<script>
+(function () {
+  var ON = false;   /* 손님에게도 켤 때 true */
+  var q = location.search;
+  if (!/[?&]idx=63(&|$)/.test(q) || !(ON || /[?&]bd_(buy|story)=1(&|$)/.test(q))) return;
+  var d = document.documentElement, s = document.createElement('style');
+  s.textContent = 'html.bd-buy-wait #prod_goods_form{opacity:0!important}#prod_goods_form{transition:opacity .25s ease}';
+  document.head.appendChild(s);
+  d.classList.add('bd-buy-wait');
+  setTimeout(function () { d.classList.remove('bd-buy-wait'); }, 4000);
+})();
+</script>
