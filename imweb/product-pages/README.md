@@ -21,7 +21,7 @@
 | `loader.html` | 공용 틀의 코드 위젯에 붙이는 것. 라우터를 받아 실행만 한다 |
 | `router.js` | 상품 번호 → 상세 파일 목록(`PAGES`). 상품 추가·되돌리기는 여기 한 줄 |
 | `pages/nightnight-cream.html` | 나잇나잇 크림(idx 63) 상세. 2026-11-05까지 공용 틀에 붙어 있던 위젯 코드 그대로 + 맨 끝에 구매 모듈(아래) |
-| `assets/cream/bottle-cut.png` | 크림 구매 모듈 카드의 병 사진(배경 투명, 107×440). 더 좋은 사진이 오면 같은 이름으로 바꾼다 |
+| `assets/cream/bottle-cut.webp` | 크림 구매 모듈 카드의 병 사진(배경 투명, 107×440, 7KB. 원본 PNG 57KB는 예전 캐시용으로 남겨 둠). 더 좋은 사진이 오면 같은 이름으로 바꾼다 |
 | `_mock_shop_view.html` | 로컬 확인용 가짜 상품 페이지 (`python3 -m http.server` 후 `/imweb/product-pages/_mock_shop_view.html?idx=63`). 첫 경로를 일부러 막아 예비 경로도 시험한다 |
 | `/.github/workflows/purge-jsdelivr.yml` | main 병합 시 jsDelivr 캐시 비우기 |
 
