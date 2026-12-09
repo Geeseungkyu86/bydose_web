@@ -737,7 +737,8 @@
 .nn2-acc__icon{font-weight:300;transition:transform .25s ease}
 .nn2-acc__btn[aria-expanded="true"] .nn2-acc__icon{transform:rotate(45deg)}
 .nn2-acc__panel{padding:20px 0 8px;font-size:18px;line-height:28px}
-.nn2-acc__cap{margin-top:12px!important;font-size:18px;line-height:28px}
+.nn2-acc__cap{margin:0!important;padding:0 0 12px;border-bottom:1px solid currentColor;font-size:18px;line-height:28px}
+.nn2-acc--cap .nn2-acc__btn{border-bottom:0!important}
 .nn2-acc__panel[hidden]{display:none}
 .nn2-acc__panel p + p{margin-top:14px!important}
 .nn2-acc__panel .nnd-kv dt{color:inherit;opacity:.6}
@@ -838,7 +839,8 @@
   .nn2-acc + .nn2-acc{margin-top:24px}
   .nn2-acc__btn{padding:0 0 10px!important;font-size:16px!important;line-height:24px!important}
   .nn2-acc__panel{padding:16px 0 4px;font-size:14px;line-height:22px}
-  .nn2-acc__cap{font-size:14px;line-height:22px}
+  .nn2-acc__cap{padding-bottom:12px;font-size:14px;line-height:22px}
+  .nn2-acc--cap .nn2-acc__btn{padding-bottom:12px!important}
   .nn2-flow__n{white-space:normal;font-size:13px}
 
   .nn2-rates{margin-top:28px;gap:12px}
@@ -969,7 +971,7 @@
               <div class="nn2-flow"><p class="nn2-flow__t">깊고 차분하게 남습니다</p><p class="nn2-flow__n"><b>BASE</b> | 머스크·앰버·시더우드·베티버·파출리·톤카</p></div>
             </div>
           </div>
-          <div class="nn2-acc">
+          <div class="nn2-acc nn2-acc--cap">
             <button type="button" class="nn2-acc__btn" aria-expanded="false"><span>「아로마 웰니스」 인증서</span><span class="nn2-acc__icon" aria-hidden="true">+</span></button>
             <p class="nn2-acc__cap">향과 감정의 연결을 연구하는 CPL AROMAS의<br>「아로마 웰니스」 라인으로 조향했습니다.</p>
             <div class="nn2-acc__panel" hidden>
